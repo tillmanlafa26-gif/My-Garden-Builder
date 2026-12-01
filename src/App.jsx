@@ -61,6 +61,20 @@ const Terms = lazy(
         )
 );
 
+const Feed = lazy(
+    () =>
+        import(
+            "./pages/Feed"
+        )
+);
+
+const MemberProfile = lazy(
+    () =>
+        import(
+            "./pages/MemberProfile"
+        )
+);
+
 import SuppliesMenu from "./components/SuppliesMenu";
 import AppMenu from "./components/AppMenu";
 import AppSettings from "./components/AppSettings";
@@ -4017,6 +4031,30 @@ function App() {
                             }
                         />
 
+                    }
+                />
+
+
+                <Route
+                    path="/feed"
+                    element={
+                        <Feed
+                            cloudSync={
+                                cloudSync
+                            }
+                        />
+                    }
+                />
+
+
+                <Route
+                    path="/people/:profileId"
+                    element={
+                        <MemberProfile
+                            cloudSync={
+                                cloudSync
+                            }
+                        />
                     }
                 />
 

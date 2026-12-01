@@ -1,3 +1,5 @@
+import { authHeaders } from "../lib/apiAuth";
+
 function normalizeBox(box) {
     if (!box || typeof box !== "object") {
         return null;
@@ -103,9 +105,9 @@ export async function analyzeGardenSpacePhoto({
             "/api/garden-vision",
             {
                 method: "POST",
-                headers: {
+                headers: await authHeaders({
                     "Content-Type": "application/json"
-                },
+                }),
                 body: JSON.stringify({
                     imageDataUrl,
                     spaceType: spaceType || null,

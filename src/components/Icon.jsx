@@ -189,13 +189,34 @@ const ICONS = {
         </>
     ),
     arrowRight: <path d="M5 12h14M14 7l5 5-5 5" />,
+    heart: (
+        <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z" />
+    ),
+    message: (
+        <path d="M5 17.5 3.5 21 8 18h9a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3Z" />
+    ),
+    flag: (
+        <>
+            <path d="M5 21V4" />
+            <path d="M5 4h11l-2 4 2 4H5" />
+        </>
+    ),
+    users: (
+        <>
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3.5 19v-1.2A4.5 4.5 0 0 1 8 13.5h2A4.5 4.5 0 0 1 14.5 18V19" />
+            <circle cx="17" cy="9" r="2.2" />
+            <path d="M16.2 13.8A3.6 3.6 0 0 1 20.5 17.2V19" />
+        </>
+    ),
 };
 
 function Icon({
     name,
     size = 20,
     strokeWidth = 1.8,
-    className = ""
+    className = "",
+    filled = false
 }) {
     const icon = ICONS[name];
 
@@ -209,7 +230,7 @@ function Icon({
             width={size}
             height={size}
             viewBox="0 0 24 24"
-            fill="none"
+            fill={filled ? "currentColor" : "none"}
             stroke="currentColor"
             strokeWidth={strokeWidth}
             strokeLinecap="round"

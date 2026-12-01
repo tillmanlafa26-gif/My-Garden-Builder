@@ -2,6 +2,15 @@ import {
     useState
 } from "react";
 
+import {
+    Link
+} from "react-router";
+
+import {
+    todayIsoDate,
+    validateAdultDateOfBirth
+} from "../../shared/ageGate";
+
 import Icon from "./Icon";
 import "./CloudAccountPanel.css";
 
@@ -54,6 +63,27 @@ function CloudAccountPanel({
     );
 
     const [
+        dateOfBirth,
+        setDateOfBirth
+    ] = useState(
+        ""
+    );
+
+    const [
+        bioDraft,
+        setBioDraft
+    ] = useState(
+        ""
+    );
+
+    const [
+        zoneDraft,
+        setZoneDraft
+    ] = useState(
+        ""
+    );
+
+    const [
         message,
         setMessage
     ] = useState(
@@ -98,6 +128,14 @@ function CloudAccountPanel({
             profileName
         );
 
+        setBioDraft(
+            cloudSync.profile?.bio || ""
+        );
+
+        setZoneDraft(
+            cloudSync.profile?.hardiness_zone || ""
+        );
+
         setMessage(
             ""
         );
@@ -124,7 +162,11 @@ function CloudAccountPanel({
             await cloudSync
                 .updateProfile({
                     displayName:
-                        nameDraft
+                        nameDraft,
+                    bio:
+                        bioDraft,
+                    hardinessZone:
+                        zoneDraft
                 });
 
             setEditingName(
@@ -132,7 +174,7 @@ function CloudAccountPanel({
             );
 
             setMessage(
-                "Display name saved."
+                "Public profile saved."
             );
         } catch (
             error
@@ -166,12 +208,28 @@ function CloudAccountPanel({
                 mode ===
                 "signup"
             ) {
+                const ageError =
+                    validateAdultDateOfBirth(
+                        dateOfBirth
+                    );
+
+                if (ageError) {
+                    setMessage(
+                        ageError
+                    );
+                    setBusy(
+                        false
+                    );
+                    return;
+                }
+
                 const result =
                     await cloudSync
                         .signUp({
                             displayName,
                             email,
-                            password
+                            password,
+                            dateOfBirth
                         });
 
                 setMessage(
@@ -403,6 +461,55 @@ function CloudAccountPanel({
                                                 />
                                             </label>
 
+                                            <label>
+                                                <span>
+                                                    Bio
+                                                </span>
+
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        bioDraft
+                                                    }
+                                                    onChange={
+                                                        (
+                                                            event
+                                                        ) =>
+                                                            setBioDraft(
+                                                                event
+                                                                    .target
+                                                                    .value
+                                                            )
+                                                    }
+                                                    maxLength={280}
+                                                />
+                                            </label>
+
+                                            <label>
+                                                <span>
+                                                    Growing zone
+                                                </span>
+
+                                                <input
+                                                    type="text"
+                                                    value={
+                                                        zoneDraft
+                                                    }
+                                                    onChange={
+                                                        (
+                                                            event
+                                                        ) =>
+                                                            setZoneDraft(
+                                                                event
+                                                                    .target
+                                                                    .value
+                                                            )
+                                                    }
+                                                    maxLength={16}
+                                                    placeholder="7b"
+                                                />
+                                            </label>
+
                                             <div
                                                 className="app-settings-reset-actions"
                                             >
@@ -416,7 +523,7 @@ function CloudAccountPanel({
                                                     {
                                                         busy
                                                             ? "Saving…"
-                                                            : "Save Name"
+                                                            : "Save Profile"
                                                     }
                                                 </button>
 
@@ -440,6 +547,98 @@ function CloudAccountPanel({
                                     )
                                 }
 
+                                {
+                                    cloudSync.syncStatus !== "checking" &&
+                                    cloudSync.syncStatus !== "loading" &&
+                                    !cloudSync.profile?.date_of_birth &&
+                                    (
+                                        <form
+                                            className="cloud-account-form"
+                                            onSubmit={
+                                                async (event) => {
+                                                    event.preventDefault();
+
+                                                    const ageError =
+                                                        validateAdultDateOfBirth(
+                                                            dateOfBirth
+                                                        );
+
+                                                    if (ageError) {
+                                                        setMessage(ageError);
+                                                        return;
+                                                    }
+
+                                                    setBusy(true);
+
+                                                    try {
+                                                        await cloudSync.updateProfile({
+                                                            dateOfBirth
+                                                        });
+                                                        setMessage(
+                                                            "Age confirmed. You can use the feed and plant tools."
+                                                        );
+                                                    } catch (error) {
+                                                        setMessage(
+                                                            error?.message ||
+                                                            "Could not save your date of birth."
+                                                        );
+                                                    } finally {
+                                                        setBusy(false);
+                                                    }
+                                                }
+                                            }
+                                        >
+                                            <strong>
+                                                Confirm you are 18 or older
+                                            </strong>
+                                            <label>
+                                                <span>
+                                                    Date of birth
+                                                </span>
+                                                <input
+                                                    type="date"
+                                                    value={dateOfBirth}
+                                                    onChange={
+                                                        (event) =>
+                                                            setDateOfBirth(
+                                                                event.target.value
+                                                            )
+                                                    }
+                                                    autoComplete="bday"
+                                                    min="1900-01-01"
+                                                    max={todayIsoDate()}
+                                                    required
+                                                />
+                                            </label>
+                                            <button
+                                                type="submit"
+                                                className="app-settings-cancel-button"
+                                                disabled={busy}
+                                            >
+                                                Save birthday
+                                            </button>
+                                        </form>
+                                    )
+                                }
+
+                                {
+                                    cloudSync.profile?.id &&
+                                    (
+                                        <Link
+                                            to={`/people/${cloudSync.profile.id}`}
+                                            onClick={() => {
+                                                window.dispatchEvent(
+                                                    new CustomEvent(
+                                                        "garden-close-settings"
+                                                    )
+                                                );
+                                            }}
+                                        >
+                                            View public profile
+                                        </Link>
+                                    )
+                                }
+
                                 <div
                                     className="app-settings-reset-actions"
                                 >
@@ -458,8 +657,8 @@ function CloudAccountPanel({
                                             >
                                                 {
                                                     profileName
-                                                        ? "Edit Name"
-                                                        : "Add Name"
+                                                        ? "Edit Profile"
+                                                        : "Add Profile"
                                                 }
                                             </button>
                                         )
@@ -550,6 +749,45 @@ function CloudAccountPanel({
                                                 }
                                                 autoComplete="name"
                                             />
+                                        </label>
+                                    )
+                                }
+
+                                {
+                                    mode ===
+                                        "signup" &&
+                                    (
+                                        <label>
+                                            <span>
+                                                Date of birth
+                                            </span>
+
+                                            <input
+                                                type="date"
+                                                value={
+                                                    dateOfBirth
+                                                }
+                                                onChange={
+                                                    (
+                                                        event
+                                                    ) =>
+                                                        setDateOfBirth(
+                                                            event
+                                                                .target
+                                                                .value
+                                                        )
+                                                }
+                                                autoComplete="bday"
+                                                min="1900-01-01"
+                                                max={
+                                                    todayIsoDate()
+                                                }
+                                                required
+                                            />
+
+                                            <small>
+                                                You must be 18 or older to create an account.
+                                            </small>
                                         </label>
                                     )
                                 }

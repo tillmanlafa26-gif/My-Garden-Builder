@@ -9,6 +9,11 @@ import {
     writeText
 } from "../utils/safeStorage";
 
+import {
+    todayIsoDate,
+    validateAdultDateOfBirth
+} from "../../shared/ageGate";
+
 
 const onboardingSteps = [
     {
@@ -81,7 +86,7 @@ const onboardingSteps = [
         eyebrow: "KEEP GROWING",
         title: "Track the Garden Over Time",
         description:
-            "Use Plants for growth stages and harvests, Calendar for planting and watering events, Journal for garden history, and Weather for current growing conditions."
+            "Use Plants for growth stages and harvests, Calendar for planting and watering events, Journal for garden history, the Feed to share what you are growing, and Weather for current growing conditions."
     }
 ];
 
@@ -142,6 +147,11 @@ function GardenOnboarding({
     const [
         password,
         setPassword
+    ] = useState("");
+
+    const [
+        dateOfBirth,
+        setDateOfBirth
     ] = useState("");
 
     const [
@@ -222,11 +232,23 @@ function GardenOnboarding({
 
         try {
             if (accountMode === "signup") {
+                const ageError =
+                    validateAdultDateOfBirth(
+                        dateOfBirth
+                    );
+
+                if (ageError) {
+                    setAccountMessage(ageError);
+                    setAccountBusy(false);
+                    return;
+                }
+
                 const result =
                     await cloudSync.signUp({
                         displayName,
                         email,
-                        password
+                        password,
+                        dateOfBirth
                     });
 
                 // With email confirmation on, Supabase creates the account
@@ -579,7 +601,7 @@ function GardenOnboarding({
                         <p id="garden-account-description">
                             {
                                 isSignUp
-                                    ? "Your account keeps your garden saved and available on every device."
+                                    ? "Accounts are for adults 18 and older. Your garden can sync across devices, and you can share posts with other gardeners."
                                     : "Sign in to load your saved garden."
                             }
                         </p>
@@ -609,6 +631,35 @@ function GardenOnboarding({
                                         autoComplete="name"
                                         maxLength={60}
                                     />
+                                </label>
+                            )
+                        }
+
+                        {
+                            isSignUp && (
+                                <label>
+                                    <span>
+                                        Date of birth
+                                    </span>
+
+                                    <input
+                                        type="date"
+                                        value={dateOfBirth}
+                                        onChange={
+                                            (event) =>
+                                                setDateOfBirth(
+                                                    event.target.value
+                                                )
+                                        }
+                                        autoComplete="bday"
+                                        min="1900-01-01"
+                                        max={todayIsoDate()}
+                                        required
+                                    />
+
+                                    <small>
+                                        You must be 18 or older.
+                                    </small>
                                 </label>
                             )
                         }

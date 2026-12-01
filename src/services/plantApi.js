@@ -9,6 +9,10 @@ import {
     withCacheMeta
 } from "../utils/runtimeCache";
 
+import {
+    authHeaders
+} from "../lib/apiAuth";
+
 const PLANT_CACHE_MAX_AGE_MS =
     7 * 24 * 60 * 60 * 1000;
 
@@ -103,6 +107,22 @@ function returnCachedOrThrow(
     );
 }
 
+function plantLibraryMessage(
+    error,
+    unavailable
+) {
+    if (
+        error?.status === 401 ||
+        error?.status === 403 ||
+        error?.status === 429 ||
+        error?.status === 503
+    ) {
+        return error.message || unavailable;
+    }
+
+    return unavailable;
+}
+
 async function requestBackend(
     parameters
 ) {
@@ -113,10 +133,10 @@ async function requestBackend(
             await fetch(
                 `/api/plants?${parameters.toString()}`,
                 {
-                    headers: {
+                    headers: await authHeaders({
                         Accept:
                             "application/json"
-                    }
+                    })
                 }
             );
     } catch (
@@ -249,10 +269,10 @@ export async function searchPlants(
 
         return returnCachedOrThrow(
             cached,
-            error?.status ===
-                503
-                ? "The online plant library is not configured yet. Your built-in crop planner and saved garden still work."
-                : "The online plant library is temporarily unavailable. Try again when your connection is stable.",
+            plantLibraryMessage(
+                error,
+                "The online plant library is temporarily unavailable. Try again when your connection is stable."
+            ),
             {
                 fallbackReason:
                     error?.status
@@ -362,10 +382,10 @@ export async function getPlantDetails(
 
         return returnCachedOrThrow(
             cached,
-            error?.status ===
-                503
-                ? "The online plant library is not configured yet."
-                : "Plant details are temporarily unavailable. Try again when your connection is stable.",
+            plantLibraryMessage(
+                error,
+                "Plant details are temporarily unavailable. Try again when your connection is stable."
+            ),
             {
                 fallbackReason:
                     error?.status

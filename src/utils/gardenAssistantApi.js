@@ -3,6 +3,10 @@ import {
     parseGardenAssistantRequest
 } from "./gardenAssistantParser";
 
+import {
+    authHeaders
+} from "../lib/apiAuth";
+
 
 function unique(
     values
@@ -509,10 +513,11 @@ async function postAssistantRequest(
                     method:
                         "POST",
 
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
+                    headers:
+                        await authHeaders({
+                            "Content-Type":
+                                "application/json"
+                        }),
 
                     body:
                         JSON.stringify(
@@ -525,16 +530,24 @@ async function postAssistantRequest(
             );
 
 
+        const payload =
+            await response.json()
+                .catch(
+                    () => null
+                );
+
+
         if (
             !response.ok
         ) {
             throw new Error(
+                payload?.error ||
                 `Assistant API returned ${response.status}.`
             );
         }
 
 
-        return await response.json();
+        return payload;
     } finally {
         window.clearTimeout(
             timeoutId
