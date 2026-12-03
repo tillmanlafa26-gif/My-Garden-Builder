@@ -54,10 +54,12 @@ These values are intentionally available to the React app:
 
 ```text
 VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
+VITE_SUPABASE_PUBLISHABLE_KEY
 ```
 
-Supabase Row Level Security is what protects user data. Never expose a Supabase service-role or secret key to the browser.
+`VITE_SUPABASE_ANON_KEY` is still accepted as a fallback. The API uses these public values to verify the caller's Supabase access token. Never expose a Supabase service-role or secret key to the browser or to a `VITE_` variable.
+
+`/api/health` is public. `/api/plants`, `/api/garden-assistant`, and `/api/garden-vision` require a signed-in adult and are rate limited.
 
 ## Database
 

@@ -1,4 +1,5 @@
 import { getSupabase } from "../lib/supabaseClient";
+import { validateAdultDateOfBirth } from "../../shared/ageGate.js";
 
 const LEGACY_SOURCE_KEY = "legacy-browser-v1";
 
@@ -107,8 +108,15 @@ export function subscribeToAuthChanges(callback) {
 export async function signUpWithEmail({
     email,
     password,
-    displayName
+    displayName,
+    dateOfBirth
 }) {
+    const ageError = validateAdultDateOfBirth(dateOfBirth);
+
+    if (ageError) {
+        throw new Error(ageError);
+    }
+
     const supabase = getSupabase();
 
     const { data, error } = await supabase.auth.signUp({
@@ -116,7 +124,8 @@ export async function signUpWithEmail({
         password,
         options: {
             data: {
-                display_name: displayName?.trim() || null
+                display_name: displayName?.trim() || null,
+                date_of_birth: dateOfBirth
             }
         }
     });
@@ -155,7 +164,8 @@ export async function signOut() {
     }
 }
 
-const PROFILE_COLUMNS = "id, display_name, avatar_path, updated_at";
+const PROFILE_COLUMNS =
+    "id, display_name, avatar_path, bio, hardiness_zone, date_of_birth, updated_at";
 
 export async function getProfile() {
     const supabase = getSupabase();
@@ -174,20 +184,55 @@ export async function getProfile() {
     return data;
 }
 
-export async function updateProfile({ displayName }) {
+export async function updateProfile(changes = {}) {
     const supabase = getSupabase();
     const user = await requireUser();
+    const payload = { id: user.id };
+
+    if (Object.prototype.hasOwnProperty.call(changes, "displayName")) {
+        const displayName = changes.displayName?.trim() || null;
+
+        if (displayName && displayName.length > 60) {
+            throw new Error("Display name must be 60 characters or less.");
+        }
+
+        payload.display_name = displayName;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(changes, "bio")) {
+        const bio = changes.bio?.trim() || null;
+
+        if (bio && bio.length > 280) {
+            throw new Error("Bio must be 280 characters or less.");
+        }
+
+        payload.bio = bio;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(changes, "hardinessZone")) {
+        const zone = changes.hardinessZone?.trim() || null;
+
+        if (zone && zone.length > 16) {
+            throw new Error("Zone must be 16 characters or less.");
+        }
+
+        payload.hardiness_zone = zone;
+    }
+
+    if (Object.prototype.hasOwnProperty.call(changes, "dateOfBirth")) {
+        const ageError = validateAdultDateOfBirth(changes.dateOfBirth);
+
+        if (ageError) {
+            throw new Error(ageError);
+        }
+
+        payload.date_of_birth = changes.dateOfBirth;
+    }
 
     // Upsert so accounts created before the signup trigger still get a row.
     const { data, error } = await supabase
         .from("profiles")
-        .upsert(
-            {
-                id: user.id,
-                display_name: displayName?.trim() || null
-            },
-            { onConflict: "id" }
-        )
+        .upsert(payload, { onConflict: "id" })
         .select(PROFILE_COLUMNS)
         .single();
 

@@ -45,9 +45,23 @@ function Terms() {
             </section>
 
             <section className="legal-card">
-                <h2>Local browser storage</h2>
+                <h2>Who can join</h2>
                 <p>
-                    The current version stores garden information locally in your browser. You are responsible for keeping any separate records you cannot afford to lose. Cloud backup and account synchronization are not yet part of this version.
+                    My Garden Builder accounts are for adults. You must be 18 or older to create an account. The app asks for your date of birth at sign-up, and the database rejects an account that does not meet that age.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Local storage and cloud sync</h2>
+                <p>
+                    The app keeps a copy of your garden in this browser so it can keep working offline. When cloud sync is configured, signing in also saves that garden to your account so you can open it on another device. You are responsible for keeping any separate records you cannot afford to lose.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Community</h2>
+                <p>
+                    Posts you share on the feed are visible to other signed-in adults. Your private garden plan, plants, tasks, journal, and garden-space photos are not posted unless you choose to share a photo in a post. Be kind, and do not post someone else's private information. You can report a post, comment, or member, and you can block a member. A report is saved for the project owner to review.
                 </p>
             </section>
 

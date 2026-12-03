@@ -2,6 +2,10 @@ import {
     getBackendConfig
 } from "../config/env.js";
 
+import {
+    requireApiUser
+} from "../lib/requireApiUser.js";
+
 function getQueryValue(
     value
 ) {
@@ -157,6 +161,17 @@ export default async function plantsHandler(
                 error:
                     "Method not allowed."
             });
+    }
+
+    const user =
+        await requireApiUser(
+            request,
+            response,
+            "plants"
+        );
+
+    if (!user) {
+        return;
     }
 
     const config =

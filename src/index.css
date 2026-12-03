@@ -4855,6 +4855,10 @@ html.dark-mode .garden-plan-secondary-link {
     background-color: #ffffff;
     box-shadow: 0 22px 55px rgba(20, 31, 21, 0.28);
 }
+.garden-onboarding-dialog.garden-onboarding-welcome {
+    max-height: min(92dvh, 760px);
+    overflow: auto;
+}
 .garden-onboarding-topbar {
     display: flex;
     align-items: center;

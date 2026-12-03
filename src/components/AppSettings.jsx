@@ -142,10 +142,23 @@ function AppSettings({
                 handleOpenSettings
             );
 
+            function handleCloseSettings() {
+                setIsOpen(false);
+            }
+
+            window.addEventListener(
+                "garden-close-settings",
+                handleCloseSettings
+            );
+
             return () => {
                 window.removeEventListener(
                     "garden-open-settings",
                     handleOpenSettings
+                );
+                window.removeEventListener(
+                    "garden-close-settings",
+                    handleCloseSettings
                 );
             };
         },

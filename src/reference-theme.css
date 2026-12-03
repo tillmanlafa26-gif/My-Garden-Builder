@@ -208,7 +208,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #6b8f3e;outline-offset:3p
 .leafy-bottom-nav .nav-link{padding:4px 2px;min-width:0;flex:1;border-radius:14px;color:#8a927e;background:transparent}
 .leafy-bottom-nav .nav-link.active{color:#164d26;background:#edf1d8}
 .leafy-bottom-nav .nav-link-icon{display:grid;place-items:center;width:29px;height:27px;margin:auto;border-radius:0}
-.leafy-bottom-nav .nav-link p{font-family:Inter,sans-serif;font-size:.53rem;margin-top:4px;color:inherit;white-space:nowrap}
+.leafy-bottom-nav .nav-link p{font-family:Inter,sans-serif;font-size:.46rem;margin-top:4px;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leafy-bottom-nav .nav-link.active:not(:nth-child(3)) .nav-link-icon{background:none}
 .leafy-bottom-nav .nav-link:nth-child(3){margin-top:-17px}
 .leafy-bottom-nav .nav-link:nth-child(3) .nav-link-icon{width:46px;height:46px;border:4px solid #fffef3;border-radius:50%;background:linear-gradient(135deg,#8eba52,#397632);color:white;box-shadow:0 3px 10px #4a702b38}
@@ -237,6 +237,8 @@ html.dark-mode .bottom-nav.leafy-bottom-nav{background:#22351ff5;border-color:#4
 html.dark-mode .leafy-bottom-nav .nav-link.active{background:#394f2c;color:#e0edce}
 html.dark-mode .leafy-bottom-nav .nav-link:nth-child(3) .nav-link-icon{border-color:#22351f}
 html.dark-mode .leafy-bottom-nav .nav-link:nth-child(3) p{color:#c8dfaf}
+html.dark-mode .app-menu-trigger{background:#31472a;color:#f3f8f1;border-color:#6d8a6a}
+html.dark-mode .app-menu-trigger .ui-icon{fill:#f3f8f1;stroke:#f3f8f1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 /* Compact garden studio mirrors the reference's single-screen design workspace. */
 .studio-environments{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}

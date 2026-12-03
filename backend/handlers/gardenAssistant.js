@@ -2,6 +2,10 @@ import {
     getBackendConfig
 } from "../config/env.js";
 
+import {
+    requireApiUser
+} from "../lib/requireApiUser.js";
+
 const OUTDOOR_SELECTION_IDS =
     new Set([
     "tomato",
@@ -566,6 +570,19 @@ export default async function handler(
                 error:
                     "Method not allowed."
             });
+    }
+
+
+    const user =
+        await requireApiUser(
+            request,
+            response,
+            "garden-assistant"
+        );
+
+
+    if (!user) {
+        return;
     }
 
 

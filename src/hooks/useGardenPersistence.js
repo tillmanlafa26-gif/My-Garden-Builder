@@ -27,6 +27,12 @@ import {
     updateProfile as updateProfileInSupabase
 } from "../services/cloudGardenRepository";
 
+import {
+    attachStoredSpacePhoto,
+    syncGardenSpacePhoto,
+    withSpacePhoto
+} from "../services/gardenPhotoSync";
+
 const AUTOSAVE_DELAY_MS = 1600;
 
 function stripImageDataUrls(
@@ -602,10 +608,28 @@ export default function useGardenPersistence({
                         garden.id
                     );
 
-                    const snapshot =
+                    let snapshot =
                         await loadGardenSnapshot(
                             garden.id
                         );
+
+                    try {
+                        snapshot = {
+                            ...snapshot,
+                            gardenProfile:
+                                await attachStoredSpacePhoto(
+                                    garden.id,
+                                    snapshot.gardenProfile
+                                )
+                        };
+                    } catch (
+                        photoError
+                    ) {
+                        console.error(
+                            "Unable to download the garden photo:",
+                            photoError
+                        );
+                    }
 
                     if (
                         sequence !==
@@ -883,10 +907,55 @@ export default function useGardenPersistence({
                         );
                     }
 
+                    let snapshotToSave =
+                        currentSnapshot;
+
+                    try {
+                        const photoSync =
+                            await syncGardenSpacePhoto({
+                                gardenId,
+                                gardenProfile:
+                                    profileRef.current
+                            });
+
+                        if (photoSync) {
+                            const nextProfile =
+                                withSpacePhoto(
+                                    currentSnapshot.gardenProfile,
+                                    photoSync.cloudFields
+                                );
+
+                            snapshotToSave = {
+                                ...currentSnapshot,
+                                gardenProfile:
+                                    nextProfile,
+                                designData:
+                                    nextProfile
+                                        ?.designSpace ??
+                                    currentSnapshot.designData
+                            };
+
+                            setGardenProfile(
+                                (current) =>
+                                    withSpacePhoto(
+                                        current,
+                                        photoSync.localFields
+                                    )
+                            );
+                        }
+                    } catch (
+                        photoError
+                    ) {
+                        console.error(
+                            "Unable to upload the garden photo:",
+                            photoError
+                        );
+                    }
+
                     const saved =
                         await saveGardenSnapshot(
                             gardenId,
-                            currentSnapshot
+                            snapshotToSave
                         );
 
                     setSyncStatus(
@@ -924,7 +993,8 @@ export default function useGardenPersistence({
             [
                 activeGardenId,
                 currentSnapshot,
-                session
+                session,
+                setGardenProfile
             ]
         );
 

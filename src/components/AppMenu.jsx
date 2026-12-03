@@ -194,6 +194,8 @@ function AppMenu() {
                         </small>
                     </div>
 
+                    <button type="button" className="app-menu-item" role="menuitem" onClick={() => { setIsOpen(false); navigate("/feed"); }}><span className="app-menu-item-icon"><Icon name="users" size={18}/></span><span><strong>Garden Feed</strong><small>See what other gardeners are growing.</small></span></button>
+
                     <button type="button" className="app-menu-item" role="menuitem" onClick={() => { setIsOpen(false); navigate("/journal"); }}><span className="app-menu-item-icon"><Icon name="journal" size={18}/></span><span><strong>Garden Journal</strong><small>Your notes, photos, and growing progress.</small></span></button>
 
                     <button

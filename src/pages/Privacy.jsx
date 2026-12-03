@@ -34,6 +34,13 @@ function Privacy() {
             </section>
 
             <section className="legal-card">
+                <h2>Accounts are 18+</h2>
+                <p>
+                    Creating an account requires a date of birth, and only people 18 or older can join. That date is stored on your private profile so the app and the database can enforce the age rule. It is not shown on your public profile or in the feed.
+                </p>
+            </section>
+
+            <section className="legal-card">
                 <h2>Optional account and cloud sync</h2>
                 <p>
                     When Supabase cloud sync is configured, you can create an account or sign in to synchronize garden records across devices. Account authentication and synchronized garden records are handled through Supabase.
@@ -44,9 +51,19 @@ function Privacy() {
             </section>
 
             <section className="legal-card">
+                <h2>Garden feed</h2>
+                <p>
+                    If you post to the feed, the text and any photo you attach are visible to other signed-in adults, along with your display name, avatar, bio, and growing zone if you add them. Follows, likes, and comments are also visible to signed-in adults. Private garden plans, tracked plants, tasks, supplies, watering records, calendar events, and journal entries stay in your account.
+                </p>
+                <p>
+                    You can delete your own posts and comments, block another member, or send a report. A report is stored for the project owner. Blocking hides that member's posts for you.
+                </p>
+            </section>
+
+            <section className="legal-card">
                 <h2>Garden photos</h2>
                 <p>
-                    Camera images can be used locally by the garden designer. Raw image data is excluded from normal garden snapshot synchronization. Private cloud photo storage is prepared separately so images do not need to be embedded as large base64 values inside garden records.
+                    Camera images can be used locally by the garden designer. Raw image data is excluded from the normal garden snapshot. When you are signed in, the garden-space photo can be uploaded to a private storage folder that only your account can read. Photos you attach to a feed post are stored separately so other signed-in members can see them.
                 </p>
             </section>
 

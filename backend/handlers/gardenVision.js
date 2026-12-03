@@ -2,6 +2,10 @@ import {
     getBackendConfig
 } from "../config/env.js";
 
+import {
+    requireApiUser
+} from "../lib/requireApiUser.js";
+
 const BOX_SCHEMA = {
     type: "object",
     additionalProperties: false,
@@ -214,6 +218,16 @@ export default async function handler(request, response) {
             .json({
                 error: "Method not allowed."
             });
+    }
+
+    const user = await requireApiUser(
+        request,
+        response,
+        "garden-vision"
+    );
+
+    if (!user) {
+        return;
     }
 
     const imageDataUrl = validImageDataUrl(

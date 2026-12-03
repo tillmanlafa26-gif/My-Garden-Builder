@@ -14,7 +14,8 @@ const pageTitles = {
     "/calendar": "Garden Calendar",
     "/journal": "Garden Journal",
     "/privacy": "Privacy",
-    "/terms": "Terms"
+    "/terms": "Terms",
+    "/feed": "Garden Feed"
 };
 
 function RouteFocusManager() {
@@ -22,8 +23,10 @@ function RouteFocusManager() {
 
     useEffect(() => {
         const title =
-            pageTitles[location.pathname] ||
-            "My Garden Builder";
+            location.pathname.startsWith("/people/")
+                ? "Gardener"
+                : pageTitles[location.pathname] ||
+                    "My Garden Builder";
 
         document.title =
             title === "My Garden Builder"
