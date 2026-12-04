@@ -54,6 +54,8 @@ const Privacy = lazy(
         )
 );
 
+const Suggestions = lazy(() => import("./pages/Suggestions"));
+
 const Terms = lazy(
     () =>
         import(
@@ -4012,6 +4014,9 @@ function App() {
                         />
                     }
                 />
+
+
+                <Route path="/suggestions" element={<Suggestions cloudSync={cloudSync} />} />
 
 
                 <Route

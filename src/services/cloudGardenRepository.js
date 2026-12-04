@@ -184,6 +184,19 @@ export async function getProfile() {
     return data;
 }
 
+export async function getDisplayNameChangeStatus() {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+        .rpc("get_display_name_change_status")
+        .single();
+
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}
+
 export async function updateProfile(changes = {}) {
     const supabase = getSupabase();
     const user = await requireUser();
@@ -229,18 +242,45 @@ export async function updateProfile(changes = {}) {
         payload.date_of_birth = changes.dateOfBirth;
     }
 
-    // Upsert so accounts created before the signup trigger still get a row.
+    // Updating directly avoids the sign-up-only BEFORE INSERT DOB
+    // requirement being applied to edits of an existing profile.
+    const { id, ...fields } = payload;
+    if (!Object.keys(fields).length) {
+        return getProfile();
+    }
+
     const { data, error } = await supabase
         .from("profiles")
-        .upsert(payload, { onConflict: "id" })
+        .update(fields)
+        .eq("id", id)
         .select(PROFILE_COLUMNS)
-        .single();
+        .maybeSingle();
 
     if (error) {
         throw error;
     }
 
-    return data;
+    if (data) {
+        return data;
+    }
+
+    // A legacy account without a profile can create its initial profile
+    // only while confirming its date of birth.
+    if (!fields.date_of_birth) {
+        throw new Error("Confirm your date of birth before editing your profile.");
+    }
+
+    const created = await supabase
+        .from("profiles")
+        .insert(payload)
+        .select(PROFILE_COLUMNS)
+        .single();
+
+    if (created.error) {
+        throw created.error;
+    }
+
+    return created.data;
 }
 
 export async function listGardens() {

@@ -1,440 +1,129 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
 import {
-    useEffect,
-    useRef,
-    useState
-} from "react";
+    adjacentGardenTourStep,
+    GARDEN_TOUR_OPEN_EVENT,
+    gardenTourSteps,
+    hasSeenGardenTour,
+    rememberGardenTour,
+    shouldOfferGardenTour
+} from "../utils/gardenTour.js";
+import "./GardenOnboarding.css";
 
-const onboardingSteps = [
-    {
-        id: "welcome",
-        icon: "🌱",
-        eyebrow: "WELCOME",
-        title: "Build a Garden That Fits Your Real Space",
-        description:
-            "My Garden Builder takes you from an empty space to a practical garden layout, crop plan, materials checklist, seasonal schedule, and ongoing garden management."
-    },
-    {
-        id: "space",
-        icon: "📐",
-        eyebrow: "STEP 1",
-        title: "Define Your Space",
-        description:
-            "Choose where your garden will go, enter the usable dimensions, and select the surface underneath it. These measurements become the foundation for the design."
-    },
-    {
-        id: "conditions",
-        icon: "☀️",
-        eyebrow: "STEP 2",
-        title: "Add Your Growing Conditions",
-        description:
-            "Choose the garden system and sunlight level. You can also enable location to estimate your USDA-style growing zone and frost dates for local planting guidance."
-    },
-    {
-        id: "features",
-        icon: "🧰",
-        eyebrow: "STEP 3",
-        title: "Choose Garden Features",
-        description:
-            "Select the features you actually want to build, including raised beds, containers, trellises, vertical growing, composting, irrigation, or hydroponics."
-    },
-    {
-        id: "crops",
-        icon: "🥕",
-        eyebrow: "STEP 4",
-        title: "Choose What You Want to Grow",
-        description:
-            "Add crops if you are ready to choose them. You can also plan the physical garden first and add crops later."
-    },
-    {
-        id: "design",
-        icon: "🗺️",
-        eyebrow: "STEP 5",
-        title: "Generate Your Garden Design",
-        description:
-            "Choose a design priority such as balanced, maximum growing, easy access, or simple build. The app then generates a layout sized to your actual space."
-    },
-    {
-        id: "build",
-        icon: "🔨",
-        eyebrow: "STEP 6",
-        title: "Review the Build Plan",
-        description:
-            "Review the layout, planting plan, recommended materials and quantities, seasonal guide, and build instructions. Finishing this step completes the initial setup."
-    },
-    {
-        id: "garden",
-        icon: "🏡",
-        eyebrow: "MY GARDEN",
-        title: "Activate the Garden and Prepare Your Supplies",
-        description:
-            "After setup, open My Garden to review the finished plan. Your My Supplies checklist appears there so you can track what you have before building. Activate the garden when the plan is ready to use."
-    },
-    {
-        id: "manage",
-        icon: "🪴",
-        eyebrow: "KEEP GROWING",
-        title: "Track the Garden Over Time",
-        description:
-            "Use Plants for growth stages and harvests, Calendar for planting and watering events, Journal for garden history, the Feed to share what you are growing, and Weather for current growing conditions."
+function getStorage() {
+    try {
+        return typeof window === "undefined" ? undefined : window.localStorage;
+    } catch {
+        return undefined;
     }
-];
+}
 
-
-function GardenOnboarding() {
-    const dialogRef =
-        useRef(null);
-
-    const firstActionRef =
-        useRef(null);
-
-    const [
-        isOpen,
-        setIsOpen
-    ] = useState(false);
-
-    const [
-        currentStep,
-        setCurrentStep
-    ] = useState(0);
-
-    const step =
-        onboardingSteps[currentStep];
-
-    const isFirstStep =
-        currentStep === 0;
-
-    const isLastStep =
-        currentStep ===
-        onboardingSteps.length - 1;
-
+export default function GardenOnboarding() {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const dialogRef = useRef(null);
+    const headingRef = useRef(null);
+    const returnFocusRef = useRef(null);
+    const [hasSeen, setHasSeen] = useState(() => hasSeenGardenTour(getStorage()));
+    const [isOpen, setIsOpen] = useState(false);
+    const [currentStep, setCurrentStep] = useState(0);
+    const step = gardenTourSteps[currentStep];
+    const isLastStep = currentStep === gardenTourSteps.length - 1;
 
     function openTour() {
+        returnFocusRef.current = document.activeElement;
         setCurrentStep(0);
         setIsOpen(true);
     }
 
-    function closeOnboarding() {
+    function dismissTour({ restoreFocus = true } = {}) {
+        rememberGardenTour(getStorage());
+        setHasSeen(true);
         setIsOpen(false);
-    }
+        if (dialogRef.current?.open) dialogRef.current.close();
 
-    function goNext() {
-        if (isLastStep) {
-            closeOnboarding();
-            return;
+        if (restoreFocus) {
+            const previous = returnFocusRef.current;
+            window.requestAnimationFrame(() => {
+                const fallback = document.getElementById("main-content");
+                const target = previous?.isConnected && !previous.closest("[hidden]") &&
+                    previous !== document.body ? previous : fallback;
+                target?.focus({ preventScroll: true });
+                if (target !== fallback && document.activeElement !== target) fallback?.focus({ preventScroll: true });
+            });
         }
-
-        setCurrentStep(
-            (current) =>
-                current + 1
-        );
     }
 
+    useEffect(() => {
+        window.addEventListener(GARDEN_TOUR_OPEN_EVENT, openTour);
+        return () => window.removeEventListener(GARDEN_TOUR_OPEN_EVENT, openTour);
+    }, []);
 
-    function goBack() {
-        setCurrentStep(
-            (current) =>
-                Math.max(
-                    0,
-                    current - 1
-                )
-        );
-    }
-
-
-    /* =====================================================
-       OPEN HOW TO USE FROM THE HAMBURGER / SETTINGS
-    ===================================================== */
-
-    useEffect(
-        () => {
-            function handleOpenOnboarding() {
-                openTour();
-            }
-
-            window.addEventListener(
-                "garden-open-onboarding",
-                handleOpenOnboarding
-            );
-
-            return () => {
-                window.removeEventListener(
-                    "garden-open-onboarding",
-                    handleOpenOnboarding
-                );
-            };
-        },
-        []
-    );
-
-
-    /* =====================================================
-       ESCAPE
-    ===================================================== */
-
-    useEffect(
-        () => {
-            if (!isOpen) {
-                return undefined;
-            }
-
-            function handleKeyDown(event) {
-                if (event.key === "Escape") {
-                    closeOnboarding();
-                }
-            }
-
-            window.addEventListener(
-                "keydown",
-                handleKeyDown
-            );
-
-            return () => {
-                window.removeEventListener(
-                    "keydown",
-                    handleKeyDown
-                );
-            };
-        },
-        [
-            isOpen
-        ]
-    );
-
-
-    /* =====================================================
-       FOCUS MANAGEMENT
-    ===================================================== */
-
-    useEffect(
-        () => {
-            if (!isOpen) {
-                return undefined;
-            }
-
-            const focusTimer =
-                window.setTimeout(
-                    () =>
-                        firstActionRef.current
-                            ?.focus(),
-                    0
-                );
-
-            function trapFocus(event) {
-                if (
-                    event.key !== "Tab" ||
-                    !dialogRef.current
-                ) {
-                    return;
-                }
-
-                const focusable =
-                    dialogRef.current.querySelectorAll(
-                        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-                    );
-
-                if (!focusable.length) {
-                    return;
-                }
-
-                const first =
-                    focusable[0];
-
-                const last =
-                    focusable[
-                        focusable.length - 1
-                    ];
-
-                if (
-                    event.shiftKey &&
-                    document.activeElement === first
-                ) {
-                    event.preventDefault();
-                    last.focus();
-                } else if (
-                    !event.shiftKey &&
-                    document.activeElement === last
-                ) {
-                    event.preventDefault();
-                    first.focus();
-                }
-            }
-
-            window.addEventListener(
-                "keydown",
-                trapFocus
-            );
-
-            return () => {
-                window.clearTimeout(
-                    focusTimer
-                );
-
-                window.removeEventListener(
-                    "keydown",
-                    trapFocus
-                );
-            };
-        },
-        [
-            isOpen,
-            currentStep
-        ]
-    );
-
-
-    /* =====================================================
-       PREVENT BACKGROUND SCROLL
-    ===================================================== */
-
-    useEffect(
-        () => {
-            if (!isOpen) {
-                return undefined;
-            }
-
-            const previousOverflow =
-                document.body.style.overflow;
-
-            document.body.style.overflow =
-                "hidden";
-
-            return () => {
-                document.body.style.overflow =
-                    previousOverflow;
-            };
-        },
-        [
-            isOpen
-        ]
-    );
-
-
-    if (!isOpen) {
-        return null;
-    }
-
-    /* =====================================================
-       HOW TO USE TOUR
-    ===================================================== */
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!isOpen || !dialog) return;
+        if (!dialog.open) dialog.showModal();
+        headingRef.current?.focus();
+        dialog.scrollTop = 0;
+    }, [isOpen, currentStep]);
 
     return (
-        <div
-            className="garden-onboarding-overlay"
-            role="presentation"
-        >
-            <section
-                ref={dialogRef}
-                className="garden-onboarding-dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="garden-onboarding-title"
-                aria-describedby="garden-onboarding-description"
-            >
-                <div className="garden-onboarding-topbar">
-                    <span className="garden-onboarding-step-count">
-                        {
-                            currentStep + 1
-                        }
-
-                        {" / "}
-
-                        {
-                            onboardingSteps.length
-                        }
-                    </span>
-
-                    <button
-                        ref={firstActionRef}
-                        type="button"
-                        className="garden-onboarding-skip"
-                        onClick={closeOnboarding}
-                    >
-                        Skip
-                    </button>
-                </div>
-
-                <div className="garden-onboarding-content">
-                    <div className="garden-onboarding-icon">
-                        {
-                            step.icon
-                        }
+        <>
+            {shouldOfferGardenTour({ pathname: location.pathname, hasSeen, isOpen }) && (
+                <aside className="garden-tour-invite" aria-label="Getting started">
+                    <div>
+                        <strong>New to My Garden Builder?</strong>
+                        <p>Take a quick tour from measuring your space to making a shopping list. No account needed.</p>
                     </div>
-
-                    <small className="garden-onboarding-eyebrow">
-                        {
-                            step.eyebrow
-                        }
-                    </small>
-
-                    <h2 id="garden-onboarding-title">
-                        {
-                            step.title
-                        }
-                    </h2>
-
-                    <p id="garden-onboarding-description">
-                        {
-                            step.description
-                        }
-                    </p>
+                    <div className="garden-tour-invite-actions">
+                        <button type="button" className="garden-tour-primary" onClick={openTour}>Take the tour</button>
+                        <button type="button" className="garden-tour-secondary" onClick={() => dismissTour()}>Not now</button>
+                    </div>
+                </aside>
+            )}
+            <dialog
+                ref={dialogRef}
+                className="garden-tour-dialog"
+                aria-labelledby="garden-tour-title"
+                aria-describedby="garden-tour-description"
+                onCancel={(event) => {
+                    event.preventDefault();
+                    dismissTour();
+                }}
+            >
+                <div className="garden-tour-top">
+                    <span className="garden-tour-step-count">Step {currentStep + 1} of {gardenTourSteps.length}</span>
+                    <button type="button" className="garden-tour-secondary" onClick={() => dismissTour()}>Skip tour</button>
                 </div>
-
-                <div
-                    className="garden-onboarding-progress"
-                    aria-hidden="true"
-                >
-                    {
-                        onboardingSteps.map(
-                            (
-                                onboardingStep,
-                                index
-                            ) => (
-                                <span
-                                    key={
-                                        onboardingStep.id
-                                    }
-                                    className={
-                                        index === currentStep
-                                            ? "active"
-                                            : index < currentStep
-                                                ? "complete"
-                                                : ""
-                                    }
-                                />
-                            )
-                        )
-                    }
+                <div className="garden-tour-content">
+                    <span className="garden-tour-icon" aria-hidden="true">{step.icon}</span>
+                    <p className="garden-tour-kicker">{step.eyebrow}</p>
+                    <h2 id="garden-tour-title" ref={headingRef} tabIndex={-1}>{step.title}</h2>
+                    <p id="garden-tour-description">{step.description}</p>
+                    <p className="garden-tour-tip">{step.tip}</p>
                 </div>
-
-                <div className="garden-onboarding-actions">
-                    {
-                        !isFirstStep && (
-                            <button
-                                type="button"
-                                className="garden-onboarding-back"
-                                onClick={goBack}
-                            >
-                                ← Back
-                            </button>
-                        )
-                    }
-
-                    <button
-                        type="button"
-                        className="garden-onboarding-next"
-                        onClick={goNext}
-                    >
-                        {
-                            isLastStep
-                                ? "Start Building 🌱"
-                                : "Continue →"
+                <div className="garden-tour-progress" aria-hidden="true">
+                    {gardenTourSteps.map(({ id }, index) => (
+                        <span key={id} className={index <= currentStep ? "filled" : ""} />
+                    ))}
+                </div>
+                <div className="garden-tour-controls">
+                    {currentStep > 0 && (
+                        <button type="button" className="garden-tour-secondary"
+                            onClick={() => setCurrentStep((index) => adjacentGardenTourStep(index, -1))}>Back</button>
+                    )}
+                    <button type="button" className="garden-tour-primary" onClick={() => {
+                        if (isLastStep) {
+                            dismissTour({ restoreFocus: location.pathname === "/designer" });
+                            if (location.pathname !== "/designer") navigate("/designer");
+                        } else {
+                            setCurrentStep((index) => adjacentGardenTourStep(index, 1));
                         }
+                    }}>
+                        {isLastStep ? "Open Garden Designer" : "Next"}
                     </button>
                 </div>
-            </section>
-        </div>
+            </dialog>
+        </>
     );
 }
-
-
-export default GardenOnboarding;

@@ -61,6 +61,13 @@ function Privacy() {
             </section>
 
             <section className="legal-card">
+                <h2>Private suggestions</h2>
+                <p>
+                    When a signed-in member sends a suggestion, the app stores the message, category, account ID, and submission time. Only authorized project administrators can read suggestions. They never appear in the Garden Feed. The account ID helps enforce a daily submission limit and is cleared from suggestions if the account is deleted. Don’t include sensitive information in your feedback.
+                </p>
+            </section>
+
+            <section className="legal-card">
                 <h2>Garden photos</h2>
                 <p>
                     Camera images can be used locally by the garden designer. Raw image data is excluded from the normal garden snapshot. When you are signed in, the garden-space photo can be uploaded to a private storage folder that only your account can read. Photos you attach to a feed post are stored separately so other signed-in members can see them.

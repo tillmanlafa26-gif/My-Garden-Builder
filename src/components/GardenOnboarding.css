@@ -1,0 +1,62 @@
+.garden-tour-invite, .garden-tour-dialog {
+    color: #1d361f;
+    background: #fcfff4;
+    border: 1px solid #c6d6b6;
+    border-radius: 1rem;
+}
+.garden-tour-invite {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem 1rem;
+    width: min(100% - 2rem, 48rem);
+    margin: .75rem auto .25rem;
+    padding: .75rem 1rem;
+}
+.garden-tour-invite p { margin: .25rem 0 0; }
+.garden-tour-invite-actions, .garden-tour-top, .garden-tour-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.garden-tour-dialog {
+    box-sizing: border-box;
+    width: min(100% - 2rem, 31rem);
+    max-height: 90dvh;
+    scrollbar-gutter: stable;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    box-shadow: 0 .75rem 2.5rem #10291145;
+}
+.garden-tour-dialog::backdrop { background: #142a19a6; }
+.garden-tour-top { justify-content: space-between; }
+.garden-tour-controls { justify-content: end; }
+.garden-tour-content h2 { font-size: clamp(1.35rem, 5vw, 1.8rem); line-height: 1.15; margin: .5rem 0; }
+.garden-tour-content h2:focus { outline: none; }
+.garden-tour-content p { margin: .65rem 0; line-height: 1.45; }
+.garden-tour-kicker, .garden-tour-step-count { font-size: .85rem; font-weight: 700; color: #365b32; }
+.garden-tour-icon { font-size: 1.6rem; display: inline-block; margin-top: .4rem; }
+.garden-tour-tip { background: #e9f1dc; padding: .65rem .75rem; border-radius: .55rem; }
+.garden-tour-progress { display: flex; gap: .35rem; margin: .85rem 0; }
+.garden-tour-progress span { flex: 1; height: .3rem; background: #d7e4cb; border-radius: 1rem; }
+.garden-tour-progress .filled { background: #325c35; }
+.garden-tour-primary, .garden-tour-secondary {
+    border-radius: .55rem;
+    font: inherit;
+    font-weight: 650;
+    min-height: 44px;
+    padding: .4rem .8rem;
+    cursor: pointer;
+}
+.garden-tour-primary { color: #fff; background: #315c34; border: 1px solid #315c34; }
+.garden-tour-secondary { color: inherit; background: transparent; border: 1px solid #8ea388; }
+.garden-tour-primary:focus-visible, .garden-tour-secondary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+html.dark-mode :is(.garden-tour-invite, .garden-tour-dialog) { color: #f2f9e9; background: #263b2a; border-color: #506b52; }
+html.dark-mode :is(.garden-tour-kicker, .garden-tour-step-count) { color: #d5ebc8; }
+html.dark-mode .garden-tour-tip { background: #304834; }
+html.dark-mode .garden-tour-primary { background: #d1eac0; border-color: #d1eac0; color: #162d18; }
+html.dark-mode .garden-tour-progress span { background: #46634a; }
+html.dark-mode .garden-tour-progress .filled { background: #cce7bc; }

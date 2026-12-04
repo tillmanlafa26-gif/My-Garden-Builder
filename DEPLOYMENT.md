@@ -89,8 +89,10 @@ Apply migrations in timestamp order:
 4. `20261102041005_user_id_fk_indexes.sql`
 5. `20261102042136_restrict_function_execute.sql`
 6. `20261201163000_age_gate_and_social.sql`
+7. `20261204170000_display_name_change_limit.sql`
+8. `20261204170100_private_garden_suggestions.sql`
 
-Preview first:
+Link to a staging database before testing the preview. Do not point migration smoke tests at production. Preview first:
 
 ```powershell
 npx supabase db push --dry-run
@@ -131,7 +133,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY
 
 After changing Vercel environment variables, create a new deployment so the Vite build receives the public Supabase values.
 
-`the-garden-lilac.vercel.app` currently returns `DEPLOYMENT_NOT_FOUND`. Create a new Vercel project from this repository, set the environment variables, and redeploy. Step-by-step setup, including Supabase migrations and how to test the 18+ sign-up and the feed, is in `README.md`.
+For an existing linked Vercel project, configure the Preview and Production environments separately. Test the account-name quota and private suggestion submission against a staging Supabase database before deploying to production. See `README.md` and `V1_QA_CHECKLIST.md`.
 
 The plant, assistant, and vision API routes require a signed-in Supabase user whose profile birthday is 18 or older. `/api/health` stays public.
 

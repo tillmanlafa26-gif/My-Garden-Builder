@@ -1,4 +1,5 @@
 import {
+    useEffect,
     useState
 } from "react";
 
@@ -11,6 +12,7 @@ import {
     validateAdultDateOfBirth
 } from "../../shared/ageGate";
 
+import { getDisplayNameChangeStatus } from "../services/cloudGardenRepository";
 import Icon from "./Icon";
 import "./CloudAccountPanel.css";
 
@@ -111,17 +113,45 @@ function CloudAccountPanel({
         ""
     );
 
-    if (
-        !cloudSync
-    ) {
+    const userId = cloudSync?.user?.id;
+    const profileName = cloudSync?.profile?.display_name || "";
+    const [nameQuota, setNameQuota] = useState(null);
+    const [quotaRevision, setQuotaRevision] = useState(0);
+    const quota = nameQuota?.userId === userId &&
+        nameQuota?.profileName === profileName &&
+        nameQuota?.revision === quotaRevision ? nameQuota : null;
+    const canChangeDisplayName = quota?.remaining > 0;
+
+    useEffect(() => {
+        if (!userId) return;
+
+        let active = true;
+        const key = { userId, profileName, revision: quotaRevision };
+
+        getDisplayNameChangeStatus().then((status) => {
+            if (active) {
+                setNameQuota({ ...key, ...status });
+            }
+        }).catch(() => {
+            if (active) {
+                setNameQuota({ ...key, failed: true });
+            }
+        });
+
+        return () => { active = false; };
+    }, [userId, profileName, quotaRevision]);
+
+    if (!cloudSync) {
         return null;
     }
 
-    const profileName =
-        cloudSync
-            .profile
-            ?.display_name ||
-        "";
+    const quotaMessage = quota?.failed
+        ? "Display name changes are unavailable right now. Your bio and growing zone can still be edited."
+        : quota?.remaining === 0 && quota.next_eligible_at
+            ? `No display name changes left. The next change is available ${new Date(quota.next_eligible_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}.`
+            : quota?.remaining != null
+                ? `${quota.remaining} of 2 display name changes available in the rolling 12-month window.`
+                : "Checking available display name changes…";
 
     function handleStartEditName() {
         setNameDraft(
@@ -159,15 +189,19 @@ function CloudAccountPanel({
         );
 
         try {
-            await cloudSync
-                .updateProfile({
-                    displayName:
-                        nameDraft,
-                    bio:
-                        bioDraft,
-                    hardinessZone:
-                        zoneDraft
-                });
+            const displayName = nameDraft.trim();
+            const nextProfile = { bio: bioDraft, hardinessZone: zoneDraft };
+
+            if (displayName !== profileName.trim()) {
+                if (!canChangeDisplayName) {
+                    setMessage("Display name changes are not available right now.");
+                    return;
+                }
+
+                nextProfile.displayName = displayName;
+            }
+
+            await cloudSync.updateProfile(nextProfile);
 
             setEditingName(
                 false
@@ -176,13 +210,12 @@ function CloudAccountPanel({
             setMessage(
                 "Public profile saved."
             );
-        } catch (
-            error
-        ) {
-            setMessage(
-                error?.message ||
-                "Unable to save your display name."
-            );
+        } catch (error) {
+            if (error?.code === "PT429") {
+                setNameDraft(profileName);
+                setQuotaRevision((current) => current + 1);
+            }
+            setMessage(error?.message || "Unable to save your public profile.");
         } finally {
             setBusy(
                 false
@@ -429,6 +462,10 @@ function CloudAccountPanel({
                                     </div>
                                 </div>
 
+                                <p id="garden-display-name-quota" aria-live="polite">
+                                    {quotaMessage} Your login email does not change.
+                                </p>
+
                                 {
                                     editingName &&
                                     (
@@ -460,7 +497,9 @@ function CloudAccountPanel({
                                                     }
                                                     autoComplete="name"
                                                     maxLength={60}
-                                                    autoFocus
+                                                    disabled={!canChangeDisplayName}
+                                                    aria-describedby="garden-display-name-quota"
+                                                    autoFocus={canChangeDisplayName}
                                                 />
                                             </label>
 

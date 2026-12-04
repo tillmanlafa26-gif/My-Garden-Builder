@@ -8064,8 +8064,11 @@ html.dark-mode .supplies-menu-button {
     right: 0;
 
     width: min(260px, calc(100vw - 28px));
-
-    overflow: hidden;
+    max-height: calc(100vh - 82px);
+    max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - 54px - max(14px, env(safe-area-inset-bottom)));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 
     padding: 8px;
 

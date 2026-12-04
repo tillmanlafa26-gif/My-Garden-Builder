@@ -68,6 +68,8 @@ Apply the files in `supabase/migrations/` in timestamp order:
 4. `20261102041005_user_id_fk_indexes.sql`
 5. `20261102042136_restrict_function_execute.sql`
 6. `20261201163000_age_gate_and_social.sql`
+7. `20261204170000_display_name_change_limit.sql`
+8. `20261204170100_private_garden_suggestions.sql`
 
 Preview, then apply:
 
@@ -76,7 +78,7 @@ npx supabase db push --dry-run
 npx supabase db push
 ```
 
-You can also open the Supabase **SQL Editor** and paste each file, oldest first. Do not skip the last file. It adds the 18+ rule, the feed tables, and the API rate limit.
+You can also open the Supabase **SQL Editor** and paste each file, oldest first. The last two migrations enforce the display-name limit and enable private suggestions. Apply them to staging and verify the account and feedback checks before release.
 
 ### Auth settings
 
@@ -195,3 +197,9 @@ npm run build     production build
 npm run lint      ESLint
 npm run preview   serve the production build
 ```
+
+## Review private suggestions
+
+After the private-suggestions migration is applied, signed-in adult members can use **App Menu → Suggestion Box**. The database permits up to three new suggestions per account per rolling 24 hours. Suggestions do not appear in the Garden Feed, and neither guests nor signed-in members can read the suggestions table through the app API.
+
+Project administrators can review them in **Supabase Dashboard → Table Editor → public → garden_suggestions**, sorted by `created_at` newest first. Use this private dashboard rather than publishing or sharing its rows. No additional secret or email integration is required.

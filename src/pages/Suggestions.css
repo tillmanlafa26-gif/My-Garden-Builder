@@ -1,0 +1,48 @@
+.suggestion-page .suggestion-form fieldset {
+    display: grid;
+    min-inline-size: 0;
+    gap: .55rem;
+    border: 0;
+    margin: 0;
+    padding: 1rem 0 0;
+}
+.suggestion-page .suggestion-form label {
+    font-weight: 700;
+}
+.suggestion-page .suggestion-form select,
+.suggestion-page .suggestion-form textarea {
+    color: var(--text, #243624);
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #718671);
+    border-radius: .6rem;
+    padding: .65rem .8rem;
+    width: 100%;
+    font: inherit;
+    font-size: 1rem;
+}
+html.dark-mode .suggestion-page .suggestion-form select,
+html.dark-mode .suggestion-page .suggestion-form textarea {
+    background: #203025;
+    color: #f0f7ef;
+    color-scheme: dark;
+}
+.suggestion-page .suggestion-form textarea {
+    resize: vertical;
+    min-height: 8rem;
+}
+.suggestion-page .suggestion-form button,
+.suggestion-page .suggestion-sign-in button {
+    justify-self: start;
+    cursor: pointer;
+}
+.suggestion-page .suggestion-form button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+.suggestion-page .suggestion-sign-in {
+    padding-block: .5rem;
+}
+.suggestion-page .suggestion-result {
+    margin-top: .75rem;
+    font-weight: 650;
+}

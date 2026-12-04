@@ -23,6 +23,15 @@
 - [ ] Keyboard focus remains inside onboarding
 - [ ] Settings → How to Use reopens onboarding
 
+## Account and feedback
+- [ ] Confirm the welcome tutorial is optional, can be dismissed on the first visit, and can be reopened without signing in.
+- [ ] Follow the tutorial into the designer, through a local save, and into the printable materials list.
+- [ ] With a disposable adult account, change the display name twice. Ensure the feed and settings show the new name but the sign-in email stays the same.
+- [ ] Confirm the signup name and submitting the current name do not count. The third change in a rolling 12 months must be blocked by the database, even from another browser.
+- [ ] Confirm unrelated profile edits still work after the rename quota is reached and that the app explains when the next change is available.
+- [ ] Send a test suggestion from an adult account, verify it is visible to the owner in `public.garden_suggestions`, and verify it is unavailable to visitors and other accounts.
+- [ ] Confirm a guest can find the suggestion box but is asked to sign in before submitting. Verify duplicate retries don't create duplicate rows.
+
 ## Garden Builder
 - [ ] Step 1 saves space type, dimensions, units, and surface
 - [ ] Step 2 saves system, sunlight, zone, location, and frost dates
