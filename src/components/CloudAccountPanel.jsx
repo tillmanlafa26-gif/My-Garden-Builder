@@ -15,6 +15,7 @@ import {
 import { getDisplayNameChangeStatus } from "../services/cloudGardenRepository";
 import Icon from "./Icon";
 import { RECOVERY_PATH } from "../services/accountRecovery.js";
+import { isPasswordResetEnabled } from "../lib/supabaseClient.js";
 import PasswordField from "./PasswordField";
 import "./CloudAccountPanel.css";
 
@@ -933,7 +934,7 @@ function CloudAccountPanel({
                                 </div>
                                 {mode === "signin" && (
                                     <div className="cloud-account-recovery-links">
-                                        <a href={RECOVERY_PATH}>Forgot your password?</a>
+                                        {isPasswordResetEnabled && <a href={RECOVERY_PATH}>Forgot your password?</a>}
                                         <a href={`${RECOVERY_PATH}?help=email`}>Forgot your sign-in email?</a>
                                     </div>
                                 )}

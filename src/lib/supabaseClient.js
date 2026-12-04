@@ -11,6 +11,10 @@ export const hasSupabaseConfig = Boolean(
     supabaseAnonKey
 );
 
+// Keep reset emails off until the production Auth mail sender is ready.
+export const isPasswordResetEnabled = hasSupabaseConfig &&
+    import.meta.env.VITE_ENABLE_PASSWORD_RESET === "true";
+
 const recoveryEntry = typeof window !== "undefined" &&
     isRecoveryPage(window.location.pathname);
 const supabase = hasSupabaseConfig && !recoveryEntry
@@ -43,7 +47,7 @@ export { supabase };
 let recoveryAuth;
 
 export function getRecoveryAuth() {
-    if (!hasSupabaseConfig) throw new Error("Account recovery is not configured.");
+    if (!isPasswordResetEnabled) throw new Error("Password reset is not available.");
     const storageKey = "my-garden-builder-account-recovery-v1";
     recoveryAuth ??= createClient(supabaseUrl, supabaseAnonKey, {
         auth: {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PasswordField from "../components/PasswordField.jsx";
-import { getRecoveryAuth, hasSupabaseConfig } from "../lib/supabaseClient.js";
+import { getRecoveryAuth, isPasswordResetEnabled } from "../lib/supabaseClient.js";
 import {
     MIN_RECOVERY_PASSWORD_LENGTH, RECOVERY_PATH, SIGN_IN_URL,
     requestPasswordReset, validateResetPassword, verifyRecoveryCode
@@ -36,14 +36,14 @@ function RequestReset({ emailHelp }) {
                 <li>Check your password manager for a saved My Garden Builder sign-in, or search your inboxes for the account confirmation email.</li>
             </ol>
             <p>For your privacy, the app can't look up an email by display name or send a reset link to another address.</p>
-            <a href={RECOVERY_PATH}>I found my email and need to reset my password</a>
+            {isPasswordResetEnabled && <a href={RECOVERY_PATH}>I found my email and need to reset my password</a>}
         </>;
     }
 
     return <>
         <h1>Reset your password</h1>
         <p>Enter the email you use to sign in to My Garden Builder.</p>
-        {hasSupabaseConfig ? <form className="cloud-account-form" onSubmit={handleSubmit}>
+        {isPasswordResetEnabled ? <form className="cloud-account-form" onSubmit={handleSubmit}>
             <label>
                 <span>Sign-in email</span>
                 <input type="email" autoComplete="username" maxLength={254} required
@@ -53,7 +53,7 @@ function RequestReset({ emailHelp }) {
                 {busy ? "Requesting…" : "Send reset link"}
             </button>
             <p role="status">{message}</p>
-        </form> : <p role="status">Password reset isn’t configured on this deployment.</p>}
+        </form> : <p role="status">Password reset by email is not available yet.</p>}
         <a href={`${RECOVERY_PATH}?help=email`}>Forgot your sign-in email?</a>
     </>;
 }
@@ -137,7 +137,9 @@ export default function AccountRecovery({ callback, emailHelp }) {
     return <main className="garden-account-recovery">
         <div className="garden-account-recovery-card">
             <a className="garden-account-recovery-brand" href="/">My Garden Builder</a>
-            {callback ? <SetPassword callback={callback} /> : <RequestReset emailHelp={emailHelp} />}
+            {callback && isPasswordResetEnabled
+                ? <SetPassword callback={callback} />
+                : <RequestReset emailHelp={emailHelp} />}
             <a href={SIGN_IN_URL}>Back to sign in</a>
         </div>
     </main>;
