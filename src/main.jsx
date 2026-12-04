@@ -3,22 +3,38 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 
 import App from "./App.jsx";
+import AccountRecovery from "./pages/AccountRecovery.jsx";
+import { getResetCallback, isRecoveryPage, RESET_PATH } from "./services/accountRecovery.js";
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import { WeatherProvider } from "./context/WeatherContext.jsx";
 import { registerServiceWorker } from "./utils/registerServiceWorker.js";
 import "./index.css";
 import "./reference-theme.css";
 
+const entryUrl = new URL(window.location.href);
+const recoveryEntry = isRecoveryPage(entryUrl.pathname);
+const resetEntry = entryUrl.pathname.replace(/\/+$/, "") === RESET_PATH;
+const resetCallback = resetEntry ? getResetCallback(entryUrl) : null;
+if (resetEntry && (entryUrl.search || entryUrl.hash)) {
+    // Keep callback data out of history and any later navigation.
+    window.history.replaceState(window.history.state, "", RESET_PATH);
+}
+
 createRoot(document.getElementById("root")).render(
     <StrictMode>
         <AppErrorBoundary>
-            <BrowserRouter>
-                <WeatherProvider>
-                    <App />
-                </WeatherProvider>
-            </BrowserRouter>
+            {recoveryEntry ? (
+                <AccountRecovery callback={resetCallback}
+                    emailHelp={entryUrl.searchParams.get("help") === "email"} />
+            ) : (
+                <BrowserRouter>
+                    <WeatherProvider>
+                        <App />
+                    </WeatherProvider>
+                </BrowserRouter>
+            )}
         </AppErrorBoundary>
     </StrictMode>
 );
 
-registerServiceWorker();
+if (!recoveryEntry) registerServiceWorker();

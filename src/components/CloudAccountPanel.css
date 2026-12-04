@@ -54,3 +54,11 @@ html.dark-mode .cloud-account-form input {
     border-color: #405040;
     color: #f4f7f2;
 }
+
+.cloud-account-recovery-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.cloud-account-recovery-links a { text-decoration: underline; }

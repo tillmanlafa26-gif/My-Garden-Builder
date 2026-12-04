@@ -154,3 +154,11 @@ Verify:
 - Supabase sign-in and cloud sync, when configured
 
 API GET responses are deliberately excluded from the service-worker app cache. The plant library maintains its own runtime cache instead.
+
+## Account recovery release check
+
+- My Garden Builder signs in with an email address. The public display name is not a username and must not be used to disclose a user's sign-in email. The in-app email help points users to their own inbox, password manager, or a device that is still signed in.
+- In Supabase Authentication → URL Configuration, allow the exact callback `https://my-garden-builder.vercel.app/account/reset-password`. For staging, add the exact staging callback against its own Auth project. Do not allow arbitrary hosts or broadly wildcard production callback URLs.
+- Keep the password-recovery email template on Supabase's confirmation URL (`{{ .ConfirmationURL }}`) for the PKCE flow. Disable email-provider link tracking on these links. The same browser profile must request and open the link, though a new tab is fine.
+- Set up a verified custom SMTP sender before rolling this out publicly. Supabase's built-in sender limits messages to project-team addresses. See [Supabase's custom SMTP guide](https://supabase.com/docs/guides/auth/auth-smtp). Use the provider's secure setup screen for credentials.
+- Before promoting the full change, use a dedicated adult test account with a mailbox you control. From Settings → Account & Cloud Sync, confirm both recovery links and Show/Hide. Request a reset, open the latest email link in the same browser, set a new password, and sign in with it. Confirm a reused or expired link offers a new request instead of allowing a password update. Verify that the reset request shows the same status for either an eligible or unknown email. Don't submit real member addresses as test data.

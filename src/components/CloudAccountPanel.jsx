@@ -14,6 +14,8 @@ import {
 
 import { getDisplayNameChangeStatus } from "../services/cloudGardenRepository";
 import Icon from "./Icon";
+import { RECOVERY_PATH } from "../services/accountRecovery.js";
+import PasswordField from "./PasswordField";
 import "./CloudAccountPanel.css";
 
 function formatLastSynced(
@@ -862,41 +864,20 @@ function CloudAccountPanel({
                                                         .value
                                                 )
                                         }
-                                        autoComplete="email"
+                                        autoComplete={mode === "signin" ? "username" : "email"}
                                         required
                                     />
                                 </label>
 
-                                <label>
-                                    <span>
-                                        Password
-                                    </span>
-
-                                    <input
-                                        type="password"
-                                        value={
-                                            password
-                                        }
-                                        onChange={
-                                            (
-                                                event
-                                            ) =>
-                                                setPassword(
-                                                    event
-                                                        .target
-                                                        .value
-                                                )
-                                        }
-                                        autoComplete={
-                                            mode ===
-                                            "signup"
-                                                ? "new-password"
-                                                : "current-password"
-                                        }
-                                        minLength={6}
-                                        required
-                                    />
-                                </label>
+                                <PasswordField
+                                    key={mode}
+                                    label="Password"
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                                    minLength={6}
+                                    required
+                                />
 
                                 <div
                                     className="app-settings-reset-actions"
@@ -950,6 +931,12 @@ function CloudAccountPanel({
                                         }
                                     </button>
                                 </div>
+                                {mode === "signin" && (
+                                    <div className="cloud-account-recovery-links">
+                                        <a href={RECOVERY_PATH}>Forgot your password?</a>
+                                        <a href={`${RECOVERY_PATH}?help=email`}>Forgot your sign-in email?</a>
+                                    </div>
+                                )}
                             </form>
                         )
             }

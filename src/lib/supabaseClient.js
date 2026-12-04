@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createRecoveryStorage, isRecoveryPage } from "../services/accountRecovery.js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabaseAnonKey =
@@ -10,7 +11,9 @@ export const hasSupabaseConfig = Boolean(
     supabaseAnonKey
 );
 
-const supabase = hasSupabaseConfig
+const recoveryEntry = typeof window !== "undefined" &&
+    isRecoveryPage(window.location.pathname);
+const supabase = hasSupabaseConfig && !recoveryEntry
     ? createClient(
         supabaseUrl,
         supabaseAnonKey,
@@ -36,3 +39,21 @@ export function getSupabase() {
 }
 
 export { supabase };
+
+let recoveryAuth;
+
+export function getRecoveryAuth() {
+    if (!hasSupabaseConfig) throw new Error("Account recovery is not configured.");
+    const storageKey = "my-garden-builder-account-recovery-v1";
+    recoveryAuth ??= createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+            storageKey,
+            storage: createRecoveryStorage(window.localStorage, storageKey),
+            persistSession: true,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+            flowType: "pkce"
+        }
+    }).auth;
+    return recoveryAuth;
+}

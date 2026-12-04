@@ -49,12 +49,17 @@ function AppSettings({
         useRef(null);
 
     const returnFocusRef = useRef(null);
-    const [openingSection, setOpeningSection] = useState(null);
+    const [openAccountOnLoad] = useState(() =>
+        new URLSearchParams(window.location.search).get("account") === "signin"
+    );
+    const [openingSection, setOpeningSection] = useState(
+        openAccountOnLoad ? "cloud-account" : null
+    );
 
     const [
         isOpen,
         setIsOpen
-    ] = useState(false);
+    ] = useState(openAccountOnLoad);
 
     const [
         confirmReset,

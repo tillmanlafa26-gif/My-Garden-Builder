@@ -1,4 +1,4 @@
-const CACHE_VERSION = "my-garden-builder-botanical-v4";
+const CACHE_VERSION = "my-garden-builder-botanical-v5";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 
 const scopeUrl = new URL("./", self.registration.scope);
@@ -57,7 +57,7 @@ self.addEventListener("fetch", (event) => {
     }
 
     // API responses should always use their own network/cache policy.
-    if (url.pathname.startsWith("/api/")) {
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/account/")) {
         return;
     }
 
