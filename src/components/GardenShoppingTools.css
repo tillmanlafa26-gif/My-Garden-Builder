@@ -1,0 +1,42 @@
+.garden-shopping-tools {
+    display: grid;
+    gap: .75rem;
+    margin-block: .75rem;
+}
+.garden-shopping-tools h3 {
+    margin: 0 0 .35rem;
+    color: inherit;
+}
+.garden-shopping-tools ul {
+    margin: .5rem 0;
+    padding-inline-start: 1.4rem;
+}
+.garden-print-button {
+    justify-self: start;
+    border: 1px solid currentColor;
+    border-radius: .6rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    padding: .65rem .9rem;
+    text-align: start;
+}
+.garden-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: .65rem;
+    margin-top: .65rem;
+}
+.garden-bag-row label {
+    display: grid;
+    gap: .2rem;
+}
+.garden-bag-row select {
+    font-size: 1rem;
+    min-height: 2.75rem;
+}
+.garden-bag-row output {
+    font-weight: 700;
+}

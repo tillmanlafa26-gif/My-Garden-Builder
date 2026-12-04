@@ -12,6 +12,7 @@ import {
     createPost,
     fetchFeedPage
 } from "../services/socialRepository";
+import { openCloudAccount } from "../utils/openCloudAccount";
 import "./feed.css";
 
 function samplePosts() {
@@ -57,10 +58,6 @@ function samplePosts() {
             }
         }
     ];
-}
-
-function openSettings() {
-    window.dispatchEvent(new CustomEvent("garden-open-settings"));
 }
 
 function Feed({ cloudSync }) {
@@ -320,8 +317,8 @@ function Feed({ cloudSync }) {
                     <p>
                         Accounts are for adults 18 and older. Your garden records are still saved on this device.
                     </p>
-                    <button type="button" className="feed-primary" onClick={openSettings}>
-                        Open account settings
+                    <button type="button" className="feed-primary" onClick={openCloudAccount}>
+                        Sign in or create an account
                     </button>
                 </section>
             )}

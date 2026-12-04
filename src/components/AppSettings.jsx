@@ -48,6 +48,9 @@ function AppSettings({
     const closeButtonRef =
         useRef(null);
 
+    const returnFocusRef = useRef(null);
+    const [openingSection, setOpeningSection] = useState(null);
+
     const [
         isOpen,
         setIsOpen
@@ -133,8 +136,8 @@ function AppSettings({
 
     useEffect(
         () => {
-            function handleOpenSettings() {
-                openSettings();
+            function handleOpenSettings(event) {
+                openSettings(event.detail?.section);
             }
 
             window.addEventListener(
@@ -211,9 +214,12 @@ function AppSettings({
 
             const focusTimer =
                 window.setTimeout(
-                    () =>
-                        closeButtonRef.current
-                            ?.focus(),
+                    () => {
+                        const target = openingSection === "cloud-account"
+                            ? panelRef.current?.querySelector("#garden-cloud-account")
+                            : closeButtonRef.current;
+                        (target || closeButtonRef.current)?.focus();
+                    },
                     0
                 );
 
@@ -277,10 +283,12 @@ function AppSettings({
                 );
             };
         },
-        [isOpen]
+        [isOpen, openingSection]
     );
 
-    function openSettings() {
+    function openSettings(section = null) {
+        returnFocusRef.current = section ? document.activeElement : null;
+        setOpeningSection(section);
         setConfirmReset(false);
         setInstallMessage("");
         setIsOpen(true);
@@ -292,6 +300,11 @@ function AppSettings({
 
         window.setTimeout(
             () => {
+                if (returnFocusRef.current?.isConnected) {
+                    returnFocusRef.current.focus();
+                    return;
+                }
+
                 window.dispatchEvent(
                     new CustomEvent(
                         "garden-focus-app-menu"
@@ -698,13 +711,9 @@ function AppSettings({
                             </button>
                         </section>
 
-                                                <CloudAccountPanel
-                            cloudSync={
-                                cloudSync
-                            }
-                        />
+                        <CloudAccountPanel cloudSync={cloudSync} />
 
-<section className="app-settings-section">
+                        <section className="app-settings-section">
                             <div className="app-settings-section-heading">
                                 <span>
                                     <Icon

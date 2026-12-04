@@ -1,11 +1,14 @@
+import GardenShoppingTools from "./GardenShoppingTools";
+
 function GardenMaterials({
-    materialPlan
+    materialPlan,
+    layout,
+    buildPlan
 }) {
 
     if (
         !materialPlan ||
-        materialPlan.materials.length ===
-        0
+        (!layout && materialPlan.materials.length === 0)
     ) {
 
         return null;
@@ -222,6 +225,13 @@ function GardenMaterials({
             }
 
 
+            <GardenShoppingTools
+                layout={layout}
+                materialPlan={materialPlan}
+                buildPlan={buildPlan}
+            />
+
+
             <div className="material-assumptions">
 
                 <strong>
@@ -257,20 +267,6 @@ function GardenMaterials({
 
                 </p>
 
-
-                <p>
-
-                    A{" "}
-
-                    {
-                        assumptions
-                            .wasteAllowancePercent
-                    }
-
-                    % waste allowance is included
-                    where applicable.
-
-                </p>
 
             </div>
 

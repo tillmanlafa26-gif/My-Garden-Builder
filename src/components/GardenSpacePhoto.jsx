@@ -1,5 +1,4 @@
 import {
-    useEffect,
     useRef,
     useState
 } from "react";
@@ -247,31 +246,6 @@ function GardenSpacePhoto({
     const analysis =
         previewPhoto?.analysis ||
         null;
-
-
-    useEffect(
-        () => {
-            function handleOpenCamera() {
-                cameraInputRef.current
-                    ?.click();
-            }
-
-
-            window.addEventListener(
-                "garden-open-camera",
-                handleOpenCamera
-            );
-
-
-            return () => {
-                window.removeEventListener(
-                    "garden-open-camera",
-                    handleOpenCamera
-                );
-            };
-        },
-        []
-    );
 
 
     function savePreview(
@@ -574,7 +548,10 @@ function GardenSpacePhoto({
                                 point.xPercent,
 
                             yPercent:
-                                point.yPercent
+                                point.yPercent,
+
+                            keepClearWidthFeet: 3,
+                            keepClearLengthFeet: 3
                         }
                     ]
                 }
@@ -1545,6 +1522,36 @@ function GardenSpacePhoto({
 
                                                 </div>
 
+                                                {manualObstacles.length > 0 && (
+                                                    <div className="garden-photo-obstacle-sizes">
+                                                        <strong>Obstacle keep-clear zones</strong>
+                                                        <p>Each rectangle is centered on its mark. Include the object and room needed to reach or service it. The default is 3 × 3 ft if a dimension is left blank.</p>
+                                                        {manualObstacles.map((obstacle, index) => (
+                                                            <fieldset key={obstacle.id || index}>
+                                                                <legend>{index + 1}. {obstacleTypes.find((type) => type.id === obstacle.type)?.label || "Obstacle"}</legend>
+                                                                {[["keepClearWidthFeet", "Width (ft)"], ["keepClearLengthFeet", "Length (ft)"]].map(([key, label]) => (
+                                                                    <label key={key}>{label}
+                                                                        <input type="number" min="0.25" step="0.25" inputMode="decimal"
+                                                                            value={obstacle[key] ?? 3}
+                                                                            onChange={(event) => {
+                                                                                const value = event.target.value;
+                                                                                savePreview({
+                                                                                    ...previewPhoto,
+                                                                                    markup: { ...markup, obstacles: manualObstacles.map((item, position) =>
+                                                                                        position === index ? { ...item, [key]: value } : item) }
+                                                                                });
+                                                                            }}
+                                                                        />
+                                                                    </label>
+                                                                ))}
+                                                                <button type="button" onClick={() => savePreview({
+                                                                    ...previewPhoto,
+                                                                    markup: { ...markup, obstacles: manualObstacles.filter((_, position) => position !== index) }
+                                                                })}>Remove marker {index + 1}</button>
+                                                            </fieldset>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </section>
 
 

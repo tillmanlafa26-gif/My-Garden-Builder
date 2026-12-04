@@ -233,3 +233,73 @@ export function photoPointsToSvg(points) {
             .join(" ")
         : "";
 }
+
+// Ordered corners define the entire measured footprint. Invert the same
+// bilinear mapping the overlay uses, so markings and ground plan agree.
+export function getValidLayoutQuad(points) {
+    if (!Array.isArray(points) || points.length !== 4 ||
+        points.some((p) => !p ||
+            !Number.isFinite(p.xPercent) || !Number.isFinite(p.yPercent) ||
+            p.xPercent < 0 || p.xPercent > 100 ||
+            p.yPercent < 0 || p.yPercent > 100)) return null;
+    const quad = getOrderedAreaPoints(points);
+    const turns = quad.map((a, i) => {
+        const b = quad[(i + 1) % 4];
+        const c = quad[(i + 2) % 4];
+        return (b.xPercent - a.xPercent) * (c.yPercent - b.yPercent) -
+            (b.yPercent - a.yPercent) * (c.xPercent - b.xPercent);
+    });
+    return turns.every((turn) => turn > 0.5) ? quad : null;
+}
+
+export function photoPointToMeasuredUnit(point, quad) {
+    if (!quad || !point ||
+        !Number.isFinite(point.xPercent) || !Number.isFinite(point.yPercent)) return null;
+    const [a, b, c, d] = quad;
+    const bx = b.xPercent - a.xPercent, by = b.yPercent - a.yPercent;
+    const dx = d.xPercent - a.xPercent, dy = d.yPercent - a.yPercent;
+    const ex = c.xPercent - b.xPercent - d.xPercent + a.xPercent;
+    const ey = c.yPercent - b.yPercent - d.yPercent + a.yPercent;
+    let u = 0.5, v = 0.5;
+
+    for (let i = 0; i < 24; i += 1) {
+        const rx = a.xPercent + bx * u + dx * v + ex * u * v - point.xPercent;
+        const ry = a.yPercent + by * u + dy * v + ey * u * v - point.yPercent;
+        if (Math.hypot(rx, ry) < 0.0001) {
+            if (u < -1e-5 || v < -1e-5 || u > 1.00001 || v > 1.00001) return null;
+            return { u: Math.max(0, Math.min(1, u)), v: Math.max(0, Math.min(1, v)) };
+        }
+        const ux = bx + ex * v, uy = by + ey * v;
+        const vx = dx + ex * u, vy = dy + ey * u;
+        const det = ux * vy - uy * vx;
+        if (Math.abs(det) < 1e-8) return null;
+        u -= (rx * vy - ry * vx) / det;
+        v -= (ux * ry - uy * rx) / det;
+    }
+    return null;
+}
+
+export function getPhotoLayoutObstacles(photo, widthFeet, lengthFeet) {
+    const quad = getValidLayoutQuad(photo?.markup?.areaPoints);
+    if (!quad || widthFeet <= 0 || lengthFeet <= 0) return [];
+    const markers = Array.isArray(photo?.markup?.obstacles) ? photo.markup.obstacles : [];
+
+    return markers.flatMap((marker, index) => {
+        const point = photoPointToMeasuredUnit(marker, quad);
+        if (!point) return [];
+        const centerX = point.u * widthFeet, centerY = point.v * lengthFeet;
+        const halfWidth = Number(marker.keepClearWidthFeet) > 0 &&
+            Number.isFinite(Number(marker.keepClearWidthFeet)) ? Number(marker.keepClearWidthFeet) / 2 : 1.5;
+        const halfLength = Number(marker.keepClearLengthFeet) > 0 &&
+            Number.isFinite(Number(marker.keepClearLengthFeet)) ? Number(marker.keepClearLengthFeet) / 2 : 1.5;
+        const x = Math.max(0, centerX - halfWidth), y = Math.max(0, centerY - halfLength);
+        return [{
+            id: `photo-keep-clear-${index}`,
+            type: "keep-clear",
+            name: "Marked obstacle (approximate)",
+            x, y,
+            width: Math.min(widthFeet, centerX + halfWidth) - x,
+            length: Math.min(lengthFeet, centerY + halfLength) - y
+        }];
+    });
+}

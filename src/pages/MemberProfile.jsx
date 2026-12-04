@@ -19,14 +19,11 @@ import {
     unfollowUser,
     uploadAvatar
 } from "../services/socialRepository";
+import { openCloudAccount } from "../utils/openCloudAccount";
 import "./feed.css";
 
 function initials(name) {
     return String(name || "G").trim().slice(0, 1).toUpperCase();
-}
-
-function openSettings() {
-    window.dispatchEvent(new CustomEvent("garden-open-settings"));
 }
 
 function MemberProfile({ cloudSync }) {
@@ -223,8 +220,8 @@ function MemberProfile({ cloudSync }) {
             {cloudSync?.configured && !signedIn && (
                 <section className="feed-notice">
                     <p>Sign in with an 18+ account to view profiles.</p>
-                    <button type="button" className="feed-primary" onClick={openSettings}>
-                        Open account settings
+                    <button type="button" className="feed-primary" onClick={openCloudAccount}>
+                        Sign in or create an account
                     </button>
                 </section>
             )}

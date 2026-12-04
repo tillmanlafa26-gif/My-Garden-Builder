@@ -1,3 +1,4 @@
+import { openCloudAccount } from "../utils/openCloudAccount";
 import {
     Link
 } from "react-router";
@@ -21,6 +22,9 @@ import GardenMaterials
 
 import GardenBuildPlan
     from "../components/GardenBuildPlan";
+
+import { calculateGardenMaterials } from "../utils/materialsCalculator";
+import { generateBuildPlan } from "../utils/buildPlanGenerator";
 
 
 import GardenPlantingPlan
@@ -223,6 +227,7 @@ const gardenFeatures = [
 ========================================================= */
 
 function Garden({
+    cloudSync,
     gardenProfile,
     onSaveGardenProfile,
     onActivateGarden,
@@ -342,14 +347,23 @@ function Garden({
         null;
 
 
-    const materialPlan =
-        designSpace.materials ||
-        null;
+    const savedMaterialPlan = designSpace.materials || null;
+    // Recalculate older saved outdoor plans so they don't retain undercounted lumber.
+    const refreshOutdoorPlan = !isIndoorSpace && layout && savedMaterialPlan && savedMaterialPlan.version !== 3;
+    const materialPlan = refreshOutdoorPlan
+        ? calculateGardenMaterials(layout, designSpace.buildOptions || savedMaterialPlan.buildOptions)
+        : savedMaterialPlan;
 
 
-    const buildPlan =
-        designSpace.buildPlan ||
-        null;
+    const buildPlan = refreshOutdoorPlan && designSpace.buildPlan && materialPlan
+        ? generateBuildPlan({
+            layout,
+            materialPlan,
+            buildOptions: materialPlan.buildOptions,
+            features: designSpace.features || [],
+            surface: designSpace.surface || "grass"
+        })
+        : designSpace.buildPlan || null;
 
 
     const selectedFeatures =
@@ -690,6 +704,18 @@ function Garden({
 
             </header>
 
+
+            {cloudSync?.configured && !cloudSync.user && (
+                <section className="garden-plan-status incomplete" aria-label="Garden storage">
+                    <div>
+                        <strong>Saved on this device</strong>
+                        <p>Sign in if you want your garden on another device.</p>
+                    </div>
+                    <button type="button" className="app-settings-cancel-button" onClick={openCloudAccount}>
+                        Sync across devices
+                    </button>
+                </section>
+            )}
 
             {/* =================================================
                 STATUS
@@ -2037,6 +2063,8 @@ function Garden({
                     isIndoorSpace
                         ? (
                             <IndoorMaterials
+                                indoorLayout={indoorLayout}
+                                buildPlan={buildPlan}
                                 materialPlan={
                                     materialPlan
                                 }
@@ -2044,6 +2072,8 @@ function Garden({
                         )
                         : (
                             <GardenMaterials
+                                layout={layout}
+                                buildPlan={buildPlan}
                                 materialPlan={
                                     materialPlan
                                 }

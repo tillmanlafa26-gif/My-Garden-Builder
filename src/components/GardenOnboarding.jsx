@@ -4,17 +4,6 @@ import {
     useState
 } from "react";
 
-import {
-    readText,
-    writeText
-} from "../utils/safeStorage";
-
-import {
-    todayIsoDate,
-    validateAdultDateOfBirth
-} from "../../shared/ageGate";
-
-
 const onboardingSteps = [
     {
         id: "welcome",
@@ -54,7 +43,7 @@ const onboardingSteps = [
         eyebrow: "STEP 4",
         title: "Choose What You Want to Grow",
         description:
-            "Select crops from the garden library. Your crop choices are used when calculating planting space, seasonal timing, and the generated garden plan."
+            "Add crops if you are ready to choose them. You can also plan the physical garden first and add crops later."
     },
     {
         id: "design",
@@ -91,9 +80,7 @@ const onboardingSteps = [
 ];
 
 
-function GardenOnboarding({
-    cloudSync
-}) {
+function GardenOnboarding() {
     const dialogRef =
         useRef(null);
 
@@ -103,93 +90,12 @@ function GardenOnboarding({
     const [
         isOpen,
         setIsOpen
-    ] = useState(
-        () =>
-            readText(
-                "gardenOnboardingSeen",
-                null
-            ) !== "true"
-    );
-
-    const [
-        view,
-        setView
-    ] = useState(
-        () =>
-            readText(
-                "gardenOnboardingSeen",
-                null
-            ) === "true"
-                ? "tour"
-                : "account"
-    );
+    ] = useState(false);
 
     const [
         currentStep,
         setCurrentStep
     ] = useState(0);
-
-    const [
-        accountMode,
-        setAccountMode
-    ] = useState("signup");
-
-    const [
-        displayName,
-        setDisplayName
-    ] = useState("");
-
-    const [
-        email,
-        setEmail
-    ] = useState("");
-
-    const [
-        password,
-        setPassword
-    ] = useState("");
-
-    const [
-        dateOfBirth,
-        setDateOfBirth
-    ] = useState("");
-
-    const [
-        accountBusy,
-        setAccountBusy
-    ] = useState(false);
-
-    const [
-        accountMessage,
-        setAccountMessage
-    ] = useState("");
-
-    const [
-        awaitingConfirmation,
-        setAwaitingConfirmation
-    ] = useState(false);
-
-
-    // The account step only applies when cloud accounts are configured and
-    // nobody is signed in yet. Once a session exists the tour takes over.
-    const needsAccount =
-        Boolean(
-            cloudSync?.configured &&
-            !cloudSync?.user
-        );
-
-    const activeView =
-        view === "account" &&
-        !needsAccount &&
-        !awaitingConfirmation
-            ? "tour"
-            : view;
-
-    const checkingSession =
-        activeView === "account" &&
-        cloudSync?.syncStatus ===
-        "checking";
-
 
     const step =
         onboardingSteps[currentStep];
@@ -202,96 +108,14 @@ function GardenOnboarding({
         onboardingSteps.length - 1;
 
 
-    function rememberOnboarding() {
-        writeText(
-            "gardenOnboardingSeen",
-            "true"
-        );
-    }
-
-
     function openTour() {
         setCurrentStep(0);
-        setView("tour");
         setIsOpen(true);
     }
 
-
-    function beginFirstTour() {
-        setCurrentStep(0);
-        setAwaitingConfirmation(false);
-        setView("tour");
-    }
-
-
-    async function handleAccountSubmit(event) {
-        event.preventDefault();
-
-        setAccountBusy(true);
-        setAccountMessage("");
-
-        try {
-            if (accountMode === "signup") {
-                const ageError =
-                    validateAdultDateOfBirth(
-                        dateOfBirth
-                    );
-
-                if (ageError) {
-                    setAccountMessage(ageError);
-                    setAccountBusy(false);
-                    return;
-                }
-
-                const result =
-                    await cloudSync.signUp({
-                        displayName,
-                        email,
-                        password,
-                        dateOfBirth
-                    });
-
-                // With email confirmation on, Supabase creates the account
-                // without a session; let the user continue to the tour.
-                if (!result?.session) {
-                    setAwaitingConfirmation(true);
-                }
-            } else {
-                await cloudSync.signIn({
-                    email,
-                    password
-                });
-            }
-
-            setPassword("");
-        } catch (error) {
-            setAccountMessage(
-                error?.message ||
-                "Unable to complete that account request."
-            );
-        } finally {
-            setAccountBusy(false);
-        }
-    }
-
-
-    function toggleAccountMode() {
-        setAccountMode(
-            (current) =>
-                current === "signup"
-                    ? "signin"
-                    : "signup"
-        );
-
-        setAccountMessage("");
-    }
-
-
     function closeOnboarding() {
-        rememberOnboarding();
         setIsOpen(false);
     }
-
 
     function goNext() {
         if (isLastStep) {
@@ -353,12 +177,6 @@ function GardenOnboarding({
                 return undefined;
             }
 
-            // Account creation is required on first launch, so Escape
-            // only dismisses the tour.
-            if (activeView === "account") {
-                return undefined;
-            }
-
             function handleKeyDown(event) {
                 if (event.key === "Escape") {
                     closeOnboarding();
@@ -378,8 +196,7 @@ function GardenOnboarding({
             };
         },
         [
-            isOpen,
-            activeView
+            isOpen
         ]
     );
 
@@ -460,10 +277,6 @@ function GardenOnboarding({
         },
         [
             isOpen,
-            activeView,
-            accountMode,
-            awaitingConfirmation,
-            checkingSession,
             currentStep
         ]
     );
@@ -499,264 +312,6 @@ function GardenOnboarding({
     if (!isOpen) {
         return null;
     }
-
-    /* =====================================================
-       FIRST-LAUNCH ACCOUNT STEP
-    ===================================================== */
-
-    if (checkingSession) {
-        return null;
-    }
-
-    if (
-        activeView === "account" &&
-        awaitingConfirmation
-    ) {
-        return (
-            <div
-                className="garden-onboarding-overlay"
-                role="presentation"
-            >
-                <section
-                    ref={dialogRef}
-                    className="garden-onboarding-dialog garden-onboarding-welcome"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="garden-confirm-title"
-                    aria-describedby="garden-confirm-description"
-                >
-                    <div className="garden-onboarding-welcome-content">
-                        <div
-                            className="garden-onboarding-welcome-logo"
-                            aria-hidden="true"
-                        >
-                            ✉️
-                        </div>
-
-                        <small className="garden-onboarding-eyebrow">
-                            ACCOUNT CREATED
-                        </small>
-
-                        <h2 id="garden-confirm-title">
-                            Check your email
-                        </h2>
-
-                        <p id="garden-confirm-description">
-                            We sent a confirmation link to {email.trim()}. Confirm it, then sign in from ☰ → Settings to sync your garden. You can start exploring now.
-                        </p>
-                    </div>
-
-                    <div className="garden-onboarding-welcome-actions">
-                        <button
-                            ref={firstActionRef}
-                            type="button"
-                            className="garden-onboarding-next"
-                            onClick={beginFirstTour}
-                        >
-                            Continue to the Tour →
-                        </button>
-                    </div>
-                </section>
-            </div>
-        );
-    }
-
-    if (activeView === "account") {
-        const isSignUp =
-            accountMode === "signup";
-
-        return (
-            <div
-                className="garden-onboarding-overlay"
-                role="presentation"
-            >
-                <section
-                    ref={dialogRef}
-                    className="garden-onboarding-dialog garden-onboarding-welcome"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="garden-account-title"
-                    aria-describedby="garden-account-description"
-                >
-                    <div className="garden-onboarding-welcome-content">
-                        <div
-                            className="garden-onboarding-welcome-logo"
-                            aria-hidden="true"
-                        >
-                            🌱
-                        </div>
-
-                        <small className="garden-onboarding-eyebrow">
-                            WELCOME TO MY GARDEN BUILDER
-                        </small>
-
-                        <h2 id="garden-account-title">
-                            {
-                                isSignUp
-                                    ? "Create your account"
-                                    : "Welcome back"
-                            }
-                        </h2>
-
-                        <p id="garden-account-description">
-                            {
-                                isSignUp
-                                    ? "Accounts are for adults 18 and older. Your garden can sync across devices, and you can share posts with other gardeners."
-                                    : "Sign in to load your saved garden."
-                            }
-                        </p>
-                    </div>
-
-                    <form
-                        className="garden-onboarding-account-form"
-                        onSubmit={handleAccountSubmit}
-                    >
-                        {
-                            isSignUp && (
-                                <label>
-                                    <span>
-                                        Display name
-                                    </span>
-
-                                    <input
-                                        ref={firstActionRef}
-                                        type="text"
-                                        value={displayName}
-                                        onChange={
-                                            (event) =>
-                                                setDisplayName(
-                                                    event.target.value
-                                                )
-                                        }
-                                        autoComplete="name"
-                                        maxLength={60}
-                                    />
-                                </label>
-                            )
-                        }
-
-                        {
-                            isSignUp && (
-                                <label>
-                                    <span>
-                                        Date of birth
-                                    </span>
-
-                                    <input
-                                        type="date"
-                                        value={dateOfBirth}
-                                        onChange={
-                                            (event) =>
-                                                setDateOfBirth(
-                                                    event.target.value
-                                                )
-                                        }
-                                        autoComplete="bday"
-                                        min="1900-01-01"
-                                        max={todayIsoDate()}
-                                        required
-                                    />
-
-                                    <small>
-                                        You must be 18 or older.
-                                    </small>
-                                </label>
-                            )
-                        }
-
-                        <label>
-                            <span>
-                                Email
-                            </span>
-
-                            <input
-                                ref={
-                                    isSignUp
-                                        ? undefined
-                                        : firstActionRef
-                                }
-                                type="email"
-                                value={email}
-                                onChange={
-                                    (event) =>
-                                        setEmail(
-                                            event.target.value
-                                        )
-                                }
-                                autoComplete="email"
-                                required
-                            />
-                        </label>
-
-                        <label>
-                            <span>
-                                Password
-                            </span>
-
-                            <input
-                                type="password"
-                                value={password}
-                                onChange={
-                                    (event) =>
-                                        setPassword(
-                                            event.target.value
-                                        )
-                                }
-                                autoComplete={
-                                    isSignUp
-                                        ? "new-password"
-                                        : "current-password"
-                                }
-                                minLength={6}
-                                required
-                            />
-                        </label>
-
-                        {
-                            accountMessage && (
-                                <p
-                                    className="garden-onboarding-account-message"
-                                    role="alert"
-                                >
-                                    {accountMessage}
-                                </p>
-                            )
-                        }
-
-                        <div className="garden-onboarding-welcome-actions">
-                            <button
-                                type="submit"
-                                className="garden-onboarding-next"
-                                disabled={accountBusy}
-                            >
-                                {
-                                    accountBusy
-                                        ? "Working…"
-                                        : isSignUp
-                                            ? "Create Account →"
-                                            : "Sign In →"
-                                }
-                            </button>
-
-                            <button
-                                type="button"
-                                className="garden-onboarding-not-now"
-                                onClick={toggleAccountMode}
-                                disabled={accountBusy}
-                            >
-                                {
-                                    isSignUp
-                                        ? "I already have an account"
-                                        : "Create a new account"
-                                }
-                            </button>
-                        </div>
-                    </form>
-                </section>
-            </div>
-        );
-    }
-
 
     /* =====================================================
        HOW TO USE TOUR

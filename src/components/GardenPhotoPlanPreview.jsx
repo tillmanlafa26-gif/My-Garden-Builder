@@ -1,3 +1,4 @@
+import "./GardenStarterPreview.css";
 import {
     useState
 } from "react";
@@ -104,7 +105,7 @@ function outdoorShapes(
     }
 
 
-    return layout.items
+    return [...layout.items, ...(layout.obstacles || [])]
         .map(
             (item) => {
                 const points =
@@ -197,8 +198,7 @@ function outdoorShapes(
                     type:
                         item.type,
                     icon:
-                        item.icon ||
-                        "🌱",
+                        item.type === "keep-clear" ? "×" : (item.icon || "🌱"),
                     points,
                     center
                 };
@@ -873,6 +873,9 @@ function GardenPhotoPlanPreview({
                     )
                 }
 
+                {layout?.obstacles?.length > 0 && (
+                    <span><i className="legend-obstacle" /> Marked keep-clear zone</span>
+                )}
             </div>
 
 

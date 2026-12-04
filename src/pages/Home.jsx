@@ -31,8 +31,8 @@ import TaskForm
 import TaskList
     from "../components/TaskList";
 
-import SustainabilityScore
-    from "../components/SustainabilityScore";
+import { GardenExamplePlan, GardenStarterPreview } from "../components/GardenStarterPreview";
+import { getValidLayoutQuad } from "../utils/gardenPhotoGeometry";
 
 import BottomNav
     from "../components/BottomNav";
@@ -316,7 +316,8 @@ function clearGeneratedPlan(
         bedPlantingPlan: null,
         seasonalGuide: null,
         materials: null,
-        buildPlan: null
+        buildPlan: null,
+        isActive: false
     };
 }
 
@@ -391,7 +392,6 @@ function Home({
     tasks,
     onAddTask,
     onToggleTask,
-    sustainabilityScore,
     gardenProfile,
     onSaveGardenProfile,
     gardenPlants,
@@ -505,6 +505,12 @@ function Home({
         null
     );
 
+
+    const [usePhotoLayout, setUsePhotoLayout] = useState(designSpace.usePhotoLayout !== false);
+    const photoCanGuideLayout = spaceType !== "indoor" &&
+        Boolean(getValidLayoutQuad(spacePhoto?.markup?.areaPoints));
+    const photoMapRef = useRef(null);
+    const starterPreviewRef = useRef(null);
 
     const [
         spaceMessage,
@@ -746,24 +752,9 @@ function Home({
 
 
     const initialCropsComplete =
-        (
-            designSpace.spaceType ===
-            "indoor"
-        )
-            ? (
-                Array.isArray(
-                    designSpace.indoorPlantGoals
-                ) &&
-                designSpace.indoorPlantGoals.length >
-                    0
-            )
-            : (
-                Array.isArray(
-                    designSpace.growGoals
-                ) &&
-                designSpace.growGoals.length >
-                    0
-            );
+        designSpace.spaceType === "indoor"
+            ? Boolean(designSpace.indoorPlantGoals?.length)
+            : Boolean(designSpace.cropsConfirmed || designSpace.growGoals?.length);
 
 
     /* =====================================================
@@ -774,7 +765,7 @@ function Home({
         spaceExpanded,
         setSpaceExpanded
     ] = useState(
-        !initialSpaceComplete
+        !initialSpaceComplete || new URLSearchParams(location.search).has("camera")
     );
 
 
@@ -887,22 +878,9 @@ function Home({
         );
 
 
-    const cropsComplete =
-        isIndoorSpace
-            ? (
-                Array.isArray(
-                    designSpace.indoorPlantGoals
-                ) &&
-                designSpace.indoorPlantGoals.length >
-                    0
-            )
-            : (
-                Array.isArray(
-                    designSpace.growGoals
-                ) &&
-                designSpace.growGoals.length >
-                    0
-            );
+    const cropsComplete = isIndoorSpace
+        ? Boolean(designSpace.indoorPlantGoals?.length)
+        : Boolean(designSpace.cropsConfirmed || designSpace.growGoals?.length);
 
 
     const designComplete =
@@ -1160,20 +1138,8 @@ function Home({
         );
 
 
-        if (
-            mode ===
-            "camera"
-        ) {
-            window.setTimeout(
-                () => {
-                    window.dispatchEvent(
-                        new CustomEvent(
-                            "garden-open-camera"
-                        )
-                    );
-                },
-                500
-            );
+        if (mode === "camera") {
+            scrollToStep(photoMapRef);
         }
     }
 
@@ -1263,7 +1229,9 @@ function Home({
                 designSpace.surface ||
                 "grass"
             ) !==
-                spaceSurface;
+                spaceSurface ||
+            Boolean(designSpace.usePhotoLayout) !== Boolean(photoCanGuideLayout && usePhotoLayout) ||
+            JSON.stringify(designSpace.spacePhoto?.markup || null) !== JSON.stringify(spacePhoto?.markup || null);
 
 
         const nextDesignSpace =
@@ -1344,9 +1312,8 @@ function Home({
             designSpace: {
                 ...nextDesignSpace,
 
-                mode:
-                    designSpace.mode ||
-                    "dimensions",
+                mode: photoCanGuideLayout && usePhotoLayout ? "camera" : "dimensions",
+                usePhotoLayout: Boolean(photoCanGuideLayout && usePhotoLayout),
 
                 spaceType,
 
@@ -1406,9 +1373,7 @@ function Home({
             true
         );
 
-        scrollToStep(
-            environmentStepRef
-        );
+        scrollToStep(starterPreviewRef);
     }
 
 
@@ -2236,14 +2201,8 @@ function Home({
     ===================================================== */
 
     function saveCropsStep() {
-        if (
-            selectedCrops.length === 0
-        ) {
-            setCropsMessage(
-                isIndoorSpace
-                    ? "Choose at least one indoor plant."
-                    : "Choose at least one crop you want to grow."
-            );
+        if (isIndoorSpace && selectedCrops.length === 0) {
+            setCropsMessage("Choose at least one indoor plant.");
 
             return;
         }
@@ -2294,6 +2253,7 @@ function Home({
                         : {
                             growGoals:
                                 selectedCrops,
+                            cropsConfirmed: true,
 
                             plantSelectionMode:
                                 "outdoor"
@@ -2429,8 +2389,12 @@ function Home({
         if (!isDesigner) return;
         const timer = window.setTimeout(() => {
             if (assistantQuestion) document.getElementById("assistant")?.scrollIntoView({ block: "start" });
-            if (new URLSearchParams(location.search).has("camera")) window.dispatchEvent(new CustomEvent("garden-open-camera"));
-        }, 500);
+            const photoSection = photoMapRef.current;
+            if (new URLSearchParams(location.search).has("camera") && photoSection) {
+                photoSection.scrollIntoView({ block: "start" });
+                photoSection.focus({ preventScroll: true });
+            }
+        }, 100);
         return () => window.clearTimeout(timer);
     }, [isDesigner, assistantQuestion, location.search]);
 
@@ -2709,11 +2673,7 @@ function Home({
             </section>
 
 
-            <SustainabilityScore
-                score={
-                    sustainabilityScore
-                }
-            />
+            {!isDesigner && <GardenExamplePlan />}
 
 
             <section className="leafy-inspiration-section">
@@ -3295,7 +3255,7 @@ function Home({
                                 </div>
 
 
-                                <div className="home-builder-field-group">
+                                <div className="home-builder-field-group" ref={photoMapRef} tabIndex={-1} aria-label="Optional garden photo">
 
                                     <GardenSpacePhoto
                                         photo={
@@ -3321,6 +3281,20 @@ function Home({
                                             spaceUnit
                                         }
                                     />
+                                    {spacePhoto && spaceType !== "indoor" && (
+                                        <div className="garden-photo-confirmation">
+                                            {photoCanGuideLayout ? (
+                                                <label>
+                                                    <input type="checkbox" checked={usePhotoLayout}
+                                                        onChange={(event) => setUsePhotoLayout(event.target.checked)} />
+                                                    Use the marked photo area and obstacles when generating this layout
+                                                </label>
+                                            ) : (
+                                                <p>Mark four corners of the usable area to apply the photo map. You can also continue with dimensions alone.</p>
+                                            )}
+                                            <p>Confirm the actual width and length above before saving. The marked corners correspond to the measured rectangle. Check your marked keep-clear sizes and verify the real clearances yourself.</p>
+                                        </div>
+                                    )}
 
                                 </div>
 
@@ -3350,6 +3324,12 @@ function Home({
                 }
             </section>
 
+
+            {spaceComplete && (
+                <div ref={starterPreviewRef}>
+                    <GardenStarterPreview designSpace={designSpace} />
+                </div>
+            )}
 
             {/* =================================================
                 STEP 2 — GROWING CONDITIONS
@@ -4248,7 +4228,7 @@ function Home({
                                                 {
                                                     isIndoorSpace
                                                         ? "Choose every indoor plant you want the future room layout to consider."
-                                                        : "Choose everything you would like the design to consider."
+                                                        : "Optional: choose the crops you would like the design to consider."
                                                 }
                                             </small>
                                         </div>
@@ -4552,7 +4532,9 @@ function Home({
                                         {
                                             isIndoorSpace
                                                 ? "Save Plants & Continue →"
-                                                : "Save Crops & Continue →"
+                                                : selectedCrops.length
+                                                    ? "Save Crops & Continue →"
+                                                    : "Continue Without Crops →"
                                         }
                                     </button>
                                 </>

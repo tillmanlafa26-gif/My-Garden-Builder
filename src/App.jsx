@@ -82,6 +82,7 @@ import AppFooter from "./components/AppFooter";
 import NetworkStatusBanner from "./components/NetworkStatusBanner";
 import RouteFocusManager from "./components/RouteFocusManager";
 import GardenOnboarding from "./components/GardenOnboarding";
+import { GUEST_DRAFT_BACKUP_KEY } from "./utils/guestDraftBackup";
 
 import {
     defaultTasks
@@ -189,7 +190,8 @@ const appStorageKeys = [
     "journalEntries",
     "gardenTheme",
     "gardenScore",
-    "gardenOnboardingSeen"
+    "gardenOnboardingSeen",
+    GUEST_DRAFT_BACKUP_KEY
 ];
 
 
@@ -3741,46 +3743,6 @@ function App() {
 
 
     /* =========================
-       SCORE
-    ========================= */
-
-    const completedPoints =
-        tasks.reduce(
-            (
-                total,
-                task
-            ) => {
-
-                if (
-                    task.completed
-                ) {
-
-                    return (
-                        total +
-                        Number(
-                            task.points
-                        )
-                    );
-
-                }
-
-
-                return total;
-
-            },
-            0
-        );
-
-
-    const sustainabilityScore =
-        Math.min(
-            100,
-            72 +
-            completedPoints
-        );
-
-
-    /* =========================
        ROUTES
     ========================= */
 
@@ -3797,11 +3759,7 @@ function App() {
 
             <NetworkStatusBanner />
 
-            <GardenOnboarding
-                cloudSync={
-                    cloudSync
-                }
-            />
+            <GardenOnboarding />
 
             <main
                 id="main-content"
@@ -3836,10 +3794,6 @@ function App() {
 
                             onToggleTask={
                                 toggleTask
-                            }
-
-                            sustainabilityScore={
-                                sustainabilityScore
                             }
 
                             gardenProfile={
@@ -3930,6 +3884,7 @@ function App() {
                     element={
 
                         <Garden
+                            cloudSync={cloudSync}
                             gardenProfile={
                                 gardenProfile
                             }

@@ -385,19 +385,6 @@ function HomeGardenDesignStep({
         }
 
 
-        if (
-            selectedCrops.length === 0
-        ) {
-
-            setMessage(
-                "Choose at least one crop before generating your design."
-            );
-
-            return;
-
-        }
-
-
         const buildOptions =
             getBuildOptions();
 
@@ -418,7 +405,9 @@ function HomeGardenDesignStep({
 
                 designGoal,
 
-                buildOptions
+                buildOptions,
+                spacePhoto: designSpace.spacePhoto,
+                usePhotoLayout: designSpace.usePhotoLayout
 
             });
 
@@ -1360,8 +1349,7 @@ function HomeGardenDesignStep({
     ===================================================== */
 
     if (
-        selectedCrops.length ===
-        0
+        !(Number(designSpace.width) > 0 && Number(designSpace.length) > 0)
     ) {
 
         return (
@@ -1405,9 +1393,7 @@ function HomeGardenDesignStep({
 
 
                     <p>
-                        Complete crop selection
-                        before generating the
-                        garden layout.
+                        Confirm the measurements in Step 1 before generating the garden layout. Outdoor crops are optional.
                     </p>
 
                 </div>

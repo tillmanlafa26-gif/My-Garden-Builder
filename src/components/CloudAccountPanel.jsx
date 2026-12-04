@@ -285,7 +285,7 @@ function CloudAccountPanel({
             );
 
             setMessage(
-                "Signed out. Local garden data remains on this device."
+                "Signed out."
             );
         } catch (
             error
@@ -329,7 +329,10 @@ function CloudAccountPanel({
 
     return (
         <section
+            id="garden-cloud-account"
             className="app-settings-section cloud-account-section"
+            tabIndex={-1}
+            aria-labelledby="garden-cloud-account-title"
         >
             <div
                 className="app-settings-section-heading"
@@ -342,7 +345,7 @@ function CloudAccountPanel({
                 </span>
 
                 <div>
-                    <strong>
+                    <strong id="garden-cloud-account-title">
                         Account & Cloud Sync
                     </strong>
 
@@ -721,6 +724,14 @@ function CloudAccountPanel({
                                                 .syncMessage
                                         }
                                     </p>
+                                    <p>
+                                        An account is optional for planning. Adults 18 and older can create one to sync gardens and use the Feed.
+                                    </p>
+                                    {mode === "signin" && (
+                                        <p>
+                                            An existing account opens its cloud garden. If you have a draft here, sign out later to return to it.
+                                        </p>
+                                    )}
                                 </div>
 
                                 {

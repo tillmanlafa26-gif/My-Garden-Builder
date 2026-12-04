@@ -1,3 +1,5 @@
+import { getPhotoLayoutObstacles, getValidLayoutQuad } from "./gardenPhotoGeometry.js";
+
 /* =========================
    UNIT CONVERSION
 ========================= */
@@ -639,10 +641,18 @@ export function generateGardenLayout(
         strategy.desiredBeds;
 
 
-    const items = [];
-
-
+    const photoBoundary = designSpace.usePhotoLayout &&
+        getValidLayoutQuad(designSpace.spacePhoto?.markup?.areaPoints);
+    const obstacles = photoBoundary
+        ? getPhotoLayoutObstacles(designSpace.spacePhoto, spaceWidth, spaceLength)
+        : [];
+    // Reserve physical space during all ordinary placement checks. Reserved
+    // regions are never counted as build items or sent to materials generation.
+    const items = [...obstacles];
     const warnings = [];
+    if (photoBoundary && obstacles.length) {
+        warnings.push("Marked obstacles have approximate keep-clear zones. Verify real clearances and access on site before building.");
+    }
 
 
     /* =========================
@@ -1330,8 +1340,18 @@ export function generateGardenLayout(
        STATS
     ========================= */
 
+    const buildItems = items.filter((item) => {
+        if (item.type === "keep-clear") return false;
+        if ((item.type === "trellis" || item.type === "irrigation") && photoBoundary &&
+            !canPlaceItem(item, obstacles, spaceWidth, spaceLength, 0)) {
+            warnings.push(`${item.name} could not be placed without crossing a marked obstacle or the measured boundary.`);
+            return false;
+        }
+        return true;
+    });
+
     const raisedBeds =
-        items.filter(
+        buildItems.filter(
             (item) =>
                 item.type ===
                 "raised-bed"
@@ -1405,7 +1425,9 @@ export function generateGardenLayout(
 
         buildOptions,
 
-        items,
+        items: buildItems,
+        obstacles,
+        photoMapped: Boolean(photoBoundary),
 
         warnings,
 

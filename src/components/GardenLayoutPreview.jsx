@@ -1,3 +1,4 @@
+import "./GardenStarterPreview.css";
 import {
     useState
 } from "react";
@@ -537,6 +538,7 @@ function GardenLayoutPreview({
 
             <p className="garden-layout-zoom-help">
                 Zoom in to inspect crop pairing zones and spacing. When enlarged, drag or scroll inside the diagram to move around.
+                {layout.obstacles?.length > 0 && " Dashed boxes mark approximate obstacle clearances."}
             </p>
 
 
@@ -574,6 +576,15 @@ function GardenLayoutPreview({
                 >
 
                     <div className="layout-grid" />
+                    {layout.obstacles?.map((item) => (
+                        <div key={item.id}
+                            className="layout-photo-obstacle"
+                            role="img"
+                            aria-label="Marked obstacle, approximate clearance"
+                            title="Marked obstacle, approximate clearance"
+                            style={{ ...getItemStyle(item), position: "absolute" }}
+                        />
+                    ))}
 
 
                     {/* =========================

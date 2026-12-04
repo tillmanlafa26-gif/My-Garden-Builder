@@ -297,8 +297,15 @@ export function generateBuildPlan({
             lumber
         ) {
             steps.push(
-                `Prepare approximately ${lumber.quantity} ${lumber.unit} of ${lumber.name}.`
+                `Prepare ${lumber.quantity} ${lumber.unit} from 8 ft stock. Confirm side lengths and corner joinery using the cut list.`
             );
+        }
+
+
+        if (materialPlan?.lumberCutList?.overlengthIn.length) {
+            steps.push("Some side pieces are longer than 8 ft. Review the cut list and obtain longer stock before building.");
+        } else if (materialPlan?.lumberCutList?.tooManyCuts) {
+            steps.push("Divide the plan into smaller builds before estimating a board count.");
         }
 
 
@@ -747,7 +754,7 @@ export function generateBuildPlan({
                 "final-check",
 
             number:
-                stageNumber++,
+                stageNumber,
 
             icon:
                 "✅",

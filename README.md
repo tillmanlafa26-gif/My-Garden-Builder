@@ -1,18 +1,14 @@
 # My Garden Builder
 
-A mobile-friendly garden planner with optional cloud sync and a small feed for plant people. Accounts are 18+ only.
+A mobile-friendly, build-first garden planner. Start with dimensions or a mapped photo, see what fits, and save a plan and materials on this device without an account. Accounts are optional and 18+ only; they enable cloud sync and the Feed.
 
 The app is a React + Vite PWA. Vercel hosts the site and the `/api` routes. Supabase hosts accounts, the database, and photos.
 
-## What you need before it can go live
+## Planning and release checks
 
-The old address `the-garden-lilac.vercel.app` answers `DEPLOYMENT_NOT_FOUND`. That deployment is gone. This repository cannot sign in to your Vercel account, so the steps below are the ones you run yourself.
+The manual planner works without the optional AI or online plant-library integrations. For photo-guided layouts, mark the usable boundary and keep-clear areas, then confirm actual measurements. A photo does not establish reliable real-world dimensions on its own. Review board cuts, bag volumes, and the printable build plan in **My Garden** after saving.
 
-You will create:
-
-1. A Supabase project
-2. A new Vercel project connected to this repo
-3. A fresh production deploy
+For a new environment, set up the Supabase and Vercel projects below. Use a preview with a dedicated test account before promoting to production. See [the QA checklist](V1_QA_CHECKLIST.md) for the mobile guest, printing, and cross-device test scenarios.
 
 ## 1. Install and build locally
 
@@ -36,6 +32,7 @@ You should see `"status": "ok"`. `/api/health` is public. The plant search, gard
 Production build:
 
 ```powershell
+npm test
 npm run build
 ```
 

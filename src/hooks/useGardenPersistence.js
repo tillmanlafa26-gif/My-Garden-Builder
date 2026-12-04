@@ -28,6 +28,12 @@ import {
 } from "../services/cloudGardenRepository";
 
 import {
+    backUpGuestDraft,
+    clearGuestDraftBackup,
+    readGuestDraftBackup
+} from "../utils/guestDraftBackup";
+
+import {
     attachStoredSpacePhoto,
     syncGardenSpacePhoto,
     withSpacePhoto
@@ -358,6 +364,8 @@ export default function useGardenPersistence({
             0
         );
 
+    const guestSignInRef = useRef(false);
+
     const currentSnapshot =
         useMemo(
             () => {
@@ -430,7 +438,8 @@ export default function useGardenPersistence({
     const hydrateFromSnapshot =
         useCallback(
             (
-                snapshot
+                snapshot,
+                keepCurrentPhoto = true
             ) => {
                 if (
                     !snapshot
@@ -446,17 +455,14 @@ export default function useGardenPersistence({
                     .current =
                     false;
 
-                const nextProfile =
-                    preserveLocalPhoto(
-                        snapshot
-                            .gardenProfile ??
-                        snapshot
-                            .garden
-                            ?.profile_data ??
-                        null,
-                        profileRef
-                            .current
-                    );
+                const loadedProfile =
+                    snapshot.gardenProfile ??
+                    snapshot.garden?.profile_data ??
+                    null;
+
+                const nextProfile = keepCurrentPhoto
+                    ? preserveLocalPhoto(loadedProfile, profileRef.current)
+                    : loadedProfile;
 
                 setGardenProfile(
                     nextProfile
@@ -568,6 +574,7 @@ export default function useGardenPersistence({
                 );
 
                 try {
+                    let importedGuestDraft = false;
                     let garden =
                         await getActiveGarden();
 
@@ -588,6 +595,7 @@ export default function useGardenPersistence({
                                     ].id
                                 );
                         } else {
+                            importedGuestDraft = true;
                             garden =
                                 await migrateLegacyGardenToDatabase(
                                     snapshotRef
@@ -639,16 +647,19 @@ export default function useGardenPersistence({
                         return;
                     }
 
-                    hydrateFromSnapshot(
-                        snapshot
-                    );
+                    const keepCurrentPhoto = !guestSignInRef.current || importedGuestDraft;
+                    hydrateFromSnapshot(snapshot, keepCurrentPhoto);
+                    const hasGuestBackup = guestSignInRef.current && !importedGuestDraft;
+                    guestSignInRef.current = false;
 
                     setSyncStatus(
                         "saved"
                     );
 
                     setSyncMessage(
-                        "Cloud garden loaded and ready to sync."
+                        hasGuestBackup
+                            ? "Cloud garden loaded. Sign out to return to your draft on this device."
+                            : "Cloud garden loaded and ready to sync."
                     );
 
                     setLastSyncedAt(
@@ -1062,9 +1073,28 @@ export default function useGardenPersistence({
                     "Signing in…"
                 );
 
-                return signInWithEmail(
-                    credentials
-                );
+                const draft = profileRef.current;
+                if (draft?.designSpace) {
+                    guestSignInRef.current = backUpGuestDraft(snapshotRef.current, draft);
+                    if (!guestSignInRef.current) {
+                        const message = "Sign-in paused because this browser could not keep a recovery copy of your local draft.";
+                        setSyncStatus("local-only");
+                        setSyncMessage(message);
+                        throw new Error(message);
+                    }
+                }
+
+                try {
+                    return await signInWithEmail(credentials);
+                } catch (error) {
+                    if (guestSignInRef.current) {
+                        clearGuestDraftBackup();
+                        guestSignInRef.current = false;
+                    }
+                    setSyncStatus("local-only");
+                    setSyncMessage("Sign-in didn’t complete. Your garden is still saved on this device.");
+                    throw error;
+                }
             },
             []
         );
@@ -1082,10 +1112,14 @@ export default function useGardenPersistence({
                     "Creating your account…"
                 );
 
-                const result =
-                    await signUpWithEmail(
-                        details
-                    );
+                let result;
+                try {
+                    result = await signUpWithEmail(details);
+                } catch (error) {
+                    setSyncStatus("local-only");
+                    setSyncMessage("Sign-up didn’t complete. Your garden is still saved on this device.");
+                    throw error;
+                }
 
                 if (
                     !result
@@ -1109,6 +1143,12 @@ export default function useGardenPersistence({
         useCallback(
             async () => {
                 await signOutFromSupabase();
+                const guestDraft = readGuestDraftBackup();
+                if (guestDraft) {
+                    hydrateFromSnapshot(guestDraft, false);
+                    clearGuestDraftBackup();
+                }
+                guestSignInRef.current = false;
 
                 setSession(
                     null
@@ -1127,10 +1167,12 @@ export default function useGardenPersistence({
                 );
 
                 setSyncMessage(
-                    "Signed out. Your local garden remains on this device."
+                    guestDraft
+                        ? "Signed out. Your draft on this device has been restored."
+                        : "Signed out. Your local garden remains on this device."
                 );
             },
-            []
+            [hydrateFromSnapshot]
         );
 
     return {

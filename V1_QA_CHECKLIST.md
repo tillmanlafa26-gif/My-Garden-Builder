@@ -1,8 +1,23 @@
 # My Garden Builder — V1 QA Checklist
 
+## Build-first preview gates
+- [ ] On a fresh phone-sized browser, start with dimensions without creating an account or providing a birthday.
+- [ ] Enter and confirm a usable outdoor space. A scaled layout appears before any crops are selected.
+- [ ] Reload on the same browser. The guest draft remains on this device and cannot be seen in a separate browser profile.
+- [ ] Skip or deny camera access and finish using manual dimensions.
+- [ ] With a non-sensitive photo, confirm the usable boundary and mark an obstacle. Compare with the manual layout: no planned feature should overlap the marked obstacle or fall outside the confirmed area.
+- [ ] Change an upstream dimension, review the revised layout, and regenerate the materials. Old quantities must not appear as current.
+- [ ] A single one-course 5 × 5 ft raised bed needs four 8 ft stock boards for four continuous sides.
+- [ ] A 4 × 8 ft bed filled 12 in deep reports 32 cu ft of total fill; changing bag sizes updates the bag count.
+- [ ] Print or save the layout and checklist as a PDF; verify the layout, quantities, and cuts are legible without navigation or account controls.
+- [ ] In a staging environment, sign up with a dedicated adult test account by choosing cloud sync. Save the guest plan, sign into the same account in an independent browser profile, and confirm the same dimensions and materials load. Check account isolation with a second dedicated test account.
+- [ ] Verify an under-18 test registration is rejected, and that the feed stays unavailable to signed-out visitors.
+- [ ] Before enabling broad promotion of the feed, verify the entire build-first flow on physical iOS Safari and Android Chrome, including capture/picker behavior and cross-device sync.
+- [ ] Check the deployment's health endpoint. Test online plant lookup and AI photo analysis only with their respective server-side keys configured; manual planning must remain usable with either service unavailable.
+
 ## Fresh start
 - [ ] App loads without console-breaking errors
-- [ ] Onboarding appears on a fresh browser profile
+- [ ] The optional onboarding tour does not block guest planning on a fresh browser profile
 - [ ] Onboarding Skip works
 - [ ] Onboarding Next/Back works
 - [ ] Keyboard focus remains inside onboarding

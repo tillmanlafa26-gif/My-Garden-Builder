@@ -1,6 +1,6 @@
 import {
     getIndoorPlantById
-} from "../data/indoorPlantData";
+} from "../data/indoorPlantData.js";
 
 
 const INCHES_PER_FOOT =
@@ -1211,14 +1211,6 @@ export function generateIndoorLayout({
             .filter(
                 Boolean
             );
-
-
-    if (
-        plants.length ===
-        0
-    ) {
-        return null;
-    }
 
 
     const definition =

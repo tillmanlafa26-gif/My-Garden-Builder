@@ -706,6 +706,8 @@ function HomeGardenBuildStep({
                         indoorMaterialPlan && (
 
                             <IndoorMaterials
+                                indoorLayout={indoorLayout}
+                                buildPlan={indoorSetupPlan}
                                 materialPlan={
                                     indoorMaterialPlan
                                 }
@@ -1217,6 +1219,8 @@ function HomeGardenBuildStep({
                     materialPlan && (
 
                         <GardenMaterials
+                            layout={layout}
+                            buildPlan={buildPlan}
                             materialPlan={
                                 materialPlan
                             }

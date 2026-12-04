@@ -1,5 +1,9 @@
+import GardenShoppingTools from "./GardenShoppingTools";
+
 function IndoorMaterials({
-    materialPlan
+    materialPlan,
+    indoorLayout,
+    buildPlan
 }) {
     if (
         !materialPlan ||
@@ -210,6 +214,7 @@ function IndoorMaterials({
 
             </div>
 
+            {indoorLayout && <GardenShoppingTools indoorLayout={indoorLayout} materialPlan={materialPlan} buildPlan={buildPlan} />}
         </section>
     );
 }

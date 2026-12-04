@@ -1,3 +1,5 @@
+import { planRaisedBedCuts } from "./raisedBedCutList.js";
+
 function roundNumber(
     value,
     decimals = 1
@@ -35,7 +37,8 @@ function createMaterial({
     name,
     quantity,
     unit,
-    note = ""
+    note = "",
+    volumeCuFt
 }) {
 
     return {
@@ -44,7 +47,8 @@ function createMaterial({
         name,
         quantity,
         unit,
-        note
+        note,
+        ...(volumeCuFt === undefined ? {} : { volumeCuFt })
     };
 
 }
@@ -155,7 +159,9 @@ function getLumberName(
 
 function calculateRaisedBedMaterials(
     raisedBeds,
-    buildOptions
+    buildOptions,
+    lumberCutList,
+    courses
 ) {
 
     if (
@@ -198,32 +204,10 @@ function calculateRaisedBedMaterials(
         12;
 
 
-    let totalPerimeter =
-        0;
-
-
-    let totalGrowingArea =
-        0;
-
-
-    raisedBeds.forEach(
-        (bed) => {
-
-            totalPerimeter +=
-                2 *
-                (
-                    bed.width +
-                    bed.length
-                );
-
-
-            totalGrowingArea +=
-                bed.width *
-                bed.length;
-
-        }
+    const totalGrowingArea = raisedBeds.reduce(
+        (area, bed) => area + bed.width * bed.length,
+        0
     );
-
 
     const materials = [];
 
@@ -268,69 +252,16 @@ function calculateRaisedBedMaterials(
 
     } else {
 
-        /*
-            Approximate nominal 6-inch
-            board courses.
-        */
-
-        const courses =
-            Math.max(
-                1,
-                Math.ceil(
-                    heightInches /
-                    6
-                )
-            );
-
-
-        const lumberLinearFeet =
-            totalPerimeter *
-            courses;
-
-
-        const lumberWithWaste =
-            lumberLinearFeet *
-            1.1;
-
-
-        const boardsNeeded =
-            roundUp(
-                lumberWithWaste /
-                8
-            );
-
-
-        materials.push(
-
-            createMaterial({
-
-                id:
-                    "raised-bed-lumber",
-
-                category:
-                    "Lumber",
-
-                name:
-                    getLumberName(
-                        material
-                    ),
-
-                quantity:
-                    boardsNeeded,
-
-                unit:
-                    boardsNeeded ===
-                    1
-                        ? "board"
-                        : "boards",
-
-                note:
-                    `${courses} board course${courses === 1 ? "" : "s"} for approximately ${heightInches} in bed height, including 10% waste allowance.`
-
-            })
-
-        );
-
+        const boardsNeeded = lumberCutList?.stockBoards.length ?? 0;
+        const needsLongerStock = Boolean(lumberCutList?.overlengthIn.length);
+        if (boardsNeeded > 0) materials.push(createMaterial({
+            id: "raised-bed-lumber",
+            category: "Lumber",
+            name: getLumberName(material),
+            quantity: boardsNeeded,
+            unit: boardsNeeded === 1 ? "board" : "boards",
+            note: `${courses} nominal 6 in course${courses === 1 ? "" : "s"}; cut-based count with saw kerf.${needsLongerStock ? " This count excludes pieces that need longer stock." : ""}`
+        }));
 
         const postBoards =
             raisedBeds.length;
@@ -493,6 +424,8 @@ function calculateRaisedBedMaterials(
                     gardenSoil
                 ),
 
+            volumeCuFt: gardenSoil,
+
             unit:
                 "cu ft",
 
@@ -517,6 +450,8 @@ function calculateRaisedBedMaterials(
                     compost
                 ),
 
+            volumeCuFt: compost,
+
             unit:
                 "cu ft",
 
@@ -540,6 +475,8 @@ function calculateRaisedBedMaterials(
                 roundNumber(
                     aeration
                 ),
+
+            volumeCuFt: aeration,
 
             unit:
                 "cu ft",
@@ -1124,11 +1061,17 @@ export function calculateGardenMaterials(
         );
 
 
+    const courses = Math.max(1, Math.ceil((Number(buildOptions.bedHeight) || 12) / 6));
+    const lumberCutList = raisedBeds.length && buildOptions.bedMaterial !== "metal"
+        ? planRaisedBedCuts(raisedBeds, courses)
+        : null;
     const materials = [
 
         ...calculateRaisedBedMaterials(
             raisedBeds,
-            buildOptions
+            buildOptions,
+            lumberCutList,
+            courses
         ),
 
         ...calculateTrellisMaterials(
@@ -1161,7 +1104,9 @@ export function calculateGardenMaterials(
     return {
 
         version:
-            2,
+            3,
+
+        lumberCutList,
 
         buildOptions,
 
@@ -1198,10 +1143,7 @@ export function calculateGardenMaterials(
             soilStrategy:
                 normalizeSoilStrategy(
                     buildOptions.soilStrategy
-                ),
-
-            wasteAllowancePercent:
-                10
+                )
 
         },
 
