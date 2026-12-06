@@ -134,7 +134,7 @@ export async function analyzeGardenSpacePhoto({
     } catch (error) {
         if (error?.name === "AbortError") {
             throw new Error(
-                "Photo analysis timed out. Your manual markings are still saved."
+                "Photo analysis timed out. Your manual markings are still saved.", { cause: error }
             );
         }
 

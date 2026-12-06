@@ -48,7 +48,7 @@ test("the guide matches the current build-first workflow and optional account", 
     const text = gardenTourSteps.flatMap(({ description, tip }) => [description, tip]).join(" ");
     for (const feature of [
         "Enter Dimensions", "Use Your Camera", "four corners", "keep-clear sizes",
-        "Plant choices are optional", "Save Design & Materials", "My Garden",
+        "Plant choices are optional", "Environment", "Features", "Continue to Build Instructions", "My Garden",
         "bag counts", "print your plan", "18 and older", "rolling 12-month period",
         "Suggestion Box", "How to Use"
     ]) assert.ok(text.includes(feature), feature);

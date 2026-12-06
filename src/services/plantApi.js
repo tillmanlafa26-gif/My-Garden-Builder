@@ -148,7 +148,7 @@ async function requestBackend(
         );
 
         throw new Error(
-            "network-error"
+            "network-error", { cause: error }
         );
     }
 

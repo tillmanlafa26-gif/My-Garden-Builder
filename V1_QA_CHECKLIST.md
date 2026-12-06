@@ -39,7 +39,8 @@
 - [ ] Step 3 saves garden features
 - [ ] Step 4 crop search and categories work
 - [ ] Step 5 generates layout and seasonal planting plan
-- [ ] Step 6 generates materials and build instructions
+- [ ] Step 6 shows materials and quantities; Continue opens Step 7 with the build or indoor setup instructions
+- [ ] Use only the keyboard for each Continue/Generate action. Confirm focus moves to the new step heading and that the heading is onscreen. Repeat with reduced motion enabled.
 - [ ] Editing upstream steps invalidates stale generated results
 - [ ] Regenerating an active design returns it to plan-ready state
 

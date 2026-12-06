@@ -945,8 +945,14 @@ function Home({
                 designComplete
         },
         {
+            id: "materials",
+            name: "Materials",
+            icon: "📦",
+            complete: Boolean(designSpace.materials)
+        },
+        {
             id: "build",
-            name: "Build",
+            name: "Build Instructions",
             icon: "🔨",
             complete:
                 buildComplete
@@ -2515,18 +2521,9 @@ function Home({
 
                 <div className="home-build-stage-list">
                     {
-                        [
-                            { id: "space", name: "Your Space", icon: "1", complete: spaceComplete },
-                            { id: "design", name: "Design", icon: "2", complete: environmentComplete && featuresComplete },
-                            { id: "customize", name: "Customize", icon: "3", complete: cropsComplete },
-                            { id: "grow", name: "Grow", icon: "4", complete: gardenComplete }
-                        ].map(
-                            (
-                                stage,
-                                index
-                            ) => {
-                                const isNext = !stage.complete && (index === 0 || (index === 1 ? spaceComplete : index === 2 ? environmentComplete && featuresComplete : cropsComplete));
-
+                        buildStages.map(
+                            (stage, index) => {
+                                const isNext = stage.id === nextStage?.id;
 
                                 return (
                                     <div

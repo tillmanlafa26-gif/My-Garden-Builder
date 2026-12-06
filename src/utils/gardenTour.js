@@ -23,7 +23,7 @@ export const gardenTourSteps = [
         icon: "🗺️",
         eyebrow: "See what fits",
         title: "Preview the layout before choosing plants",
-        description: "The scaled layout updates when you change the space. Refine it with features such as raised beds, trellises, or containers. Plant choices are optional; add them when you want planting suggestions.",
+        description: "After measuring, set your Environment, then pick Features such as raised beds, trellises, or containers. Plant choices are optional outdoors. Then use Design to generate your layout.",
         tip: "The materials estimate changes with your outdoor layout and build settings."
     },
     {
@@ -31,7 +31,7 @@ export const gardenTourSteps = [
         icon: "🔨",
         eyebrow: "Take the plan with you",
         title: "Save your design and review materials",
-        description: "Choose Save Design & Materials. My Garden opens your saved plan, which stays in this browser without an account. Review materials and build instructions, set the bag size to get bag counts, and print your plan and shopping list.",
+        description: "After Design, review Materials, then choose Continue to Build Instructions (Setup Instructions indoors). Finish the plan to find it under My Garden. It stays in this browser without an account. Set the bag size to get bag counts, and print your plan and shopping list.",
         tip: "For wooden raised beds, check the cut list for standard boards and any pieces that need longer stock."
     },
     {

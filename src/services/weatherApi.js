@@ -460,7 +460,7 @@ export async function getWeather(
         }
 
         throw new Error(
-            "Live weather is temporarily unavailable. Try again when your connection is stable."
+            "Live weather is temporarily unavailable. Try again when your connection is stable.", { cause: error }
         );
     }
 

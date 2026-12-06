@@ -1031,7 +1031,7 @@ export async function getGardenClimateData(
         }
 
         throw new Error(
-            "Local climate data is temporarily unavailable. Enter your zone and frost dates manually or try again later."
+            "Local climate data is temporarily unavailable. Enter your zone and frost dates manually or try again later.", { cause: error }
         );
     }
 }

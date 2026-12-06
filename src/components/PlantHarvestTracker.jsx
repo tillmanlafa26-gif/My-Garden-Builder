@@ -149,7 +149,7 @@ function PlantHarvestTracker({
 
             },
             [
-                plant?.harvestHistory
+                plant
             ]
         );
 

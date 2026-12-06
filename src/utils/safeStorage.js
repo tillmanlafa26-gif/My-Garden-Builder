@@ -73,10 +73,8 @@ export function readJson(key, fallback = null, validator = null) {
         return fallback;
     }
 
-    let rawValue = null;
-
     try {
-        rawValue = storage.getItem(key);
+        const rawValue = storage.getItem(key);
 
         if (rawValue === null) {
             return fallback;

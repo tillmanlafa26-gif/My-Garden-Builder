@@ -338,3 +338,44 @@ html.dark-mode .studio-dimensions input,html.dark-mode .studio-dimensions select
 .studio-build-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .studio-build-options label{font-size:.6rem;color:#6e805d}
 .studio-build-options input{display:block;width:100%;padding:7px;margin-top:4px;border:1px solid #dce5c5;border-radius:8px;background:#fbfcf2;color:#3b5831;font-size:16px}
+
+/* Guided Designer steps: keep the current stop visible on narrow screens. */
+.garden-guided-progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+.garden-guided-progress li {
+    padding: .25rem .55rem;
+    border: 1px solid currentColor;
+    border-radius: .65rem;
+    font-size: .75rem;
+}
+.garden-guided-progress li[aria-current="step"] { font-weight: 700; border-width: 2px; }
+[id^="studio-step-"], .studio-photo-mapping > summary {
+    scroll-margin-top: 20px;
+}
+[id^="studio-step-"]:focus, .studio-photo-mapping > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+.studio-guided-section { margin-bottom: 1rem; }
+.studio-step-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.studio-step-controls .studio-apply { flex: 1 1 12rem; margin: 0; }
+.studio-step-back {
+    padding: .65rem;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    border-radius: .65rem;
+}
+.home-build-stage-list {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow: visible;
+}
+.home-build-stage-list::before { display: none; }
+.home-build-stage > div strong { overflow-wrap: anywhere; }

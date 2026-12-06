@@ -1220,16 +1220,13 @@ export function generateIndoorLayout({
         );
 
 
-    let levels =
-        [];
+    let levels;
 
 
-    let placements =
-        [];
+    let placements;
 
 
-    let unplacedPlants =
-        [];
+    let unplacedPlants;
 
 
     if (

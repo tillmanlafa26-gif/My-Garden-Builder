@@ -226,7 +226,7 @@ export function generateIndoorSetupPlan({
                 "final-clearance",
 
             number:
-                stageNumber++,
+                stageNumber,
 
             icon:
                 "✅",

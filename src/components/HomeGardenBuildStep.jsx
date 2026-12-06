@@ -55,6 +55,9 @@ import {
 } from "../utils/buildPlanGenerator";
 
 
+const EMPTY_OPTIONS = Object.freeze({});
+const EMPTY_LIST = Object.freeze([]);
+
 function HomeGardenBuildStep({
     gardenProfile,
     onSaveGardenProfile
@@ -81,8 +84,7 @@ function HomeGardenBuildStep({
 
 
     const buildOptions =
-        designSpace.buildOptions ||
-        {};
+        designSpace.buildOptions || EMPTY_OPTIONS;
 
 
     const selectedFeatures =
@@ -90,7 +92,7 @@ function HomeGardenBuildStep({
             designSpace.features
         )
             ? designSpace.features
-            : [];
+            : EMPTY_LIST;
 
 
     const selectedIndoorPlants =
@@ -98,7 +100,7 @@ function HomeGardenBuildStep({
             designSpace.indoorPlantGoals
         )
             ? designSpace.indoorPlantGoals
-            : [];
+            : EMPTY_LIST;
 
 
     const buildAlreadySaved =

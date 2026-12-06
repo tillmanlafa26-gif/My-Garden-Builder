@@ -281,14 +281,10 @@ async function createStoredPhotoBlob(
         );
 
 
-    let blob =
-        null;
-
-
     for (
         const quality of qualitySteps
     ) {
-        blob =
+        const blob =
             await canvasToBlob(
                 canvas,
                 quality
@@ -317,7 +313,7 @@ async function createStoredPhotoBlob(
         );
 
 
-    blob =
+    const blob =
         await canvasToBlob(
             canvas,
             0.64
