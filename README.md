@@ -206,9 +206,9 @@ Project administrators can review them in **Supabase Dashboard → Table Editor 
 
 ## Member pages and image moderation
 
-After `20261219180000_member_page_customization.sql` is applied, an adult member can open **Feed → My Garden Page → Customize my garden page**. Themes, section order, featured posts and Spotify track/playlist settings are validated on the server. Only existing Feed posts may be featured; private plans cannot be published here. Spotify connections are made only after a visitor clicks **Load Spotify player**.
+After the member-page migrations are applied, an adult member can open **Feed → My Garden Page → Customize my garden page**. Themes, section order, featured posts and Spotify track/playlist settings are validated on the server. Only existing Feed posts may be featured; private plans cannot be published here. Spotify connections are made only after a visitor clicks **Load Spotify player**.
 
-A custom banner remains private until an administrator approves it; only one compressed JPEG per profile is stored. Project admins can review the latest submissions and hide or approve a specific version as described in [the private moderation runbook](supabase/docs/member-page-moderation.md). User image reports are kept separately from general content reports. Nothing is sent by email.
+A custom banner publishes immediately after the member confirms the image rules; only one compressed JPEG per profile is stored. Project admins can review reports and hide a specific version as described in [the private moderation runbook](supabase/docs/member-page-moderation.md). User image reports are kept separately from general content reports. Nothing is sent by email.
 
 Existing reporting locations in **Supabase Dashboard → Table Editor**:
 - `content_reports`: Feed post and member profile reports. The schema also supports comment reports, but the app does not expose that control yet.

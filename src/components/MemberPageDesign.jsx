@@ -107,8 +107,8 @@ function Editor({ page, posts, reload }) {
         <div className="member-page-form">
             <h3>Custom banner</h3>
             <p>{BANNER_POLICY}</p>
-            <p>One image. Only you and moderators can see it until approved. If you replace it, the starter banner shows while the new image is reviewed.</p>
-            {page.status && page.status !== "none" && <p><strong>Banner status:</strong> {page.status === "hidden" ? "Hidden by a moderator" : page.status === "pending" ? "Pending review" : "Approved"}</p>}
+            <p>One image. Your banner goes live as soon as you publish it. Members can report it, and moderators can hide images that break the rules.</p>
+            {page.status && page.status !== "none" && <p><strong>Banner status:</strong> {page.status === "hidden" ? "Hidden by a moderator" : page.status === "pending" ? "Not published" : "Published"}</p>}
             <label>Choose a JPEG, PNG, or WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
@@ -123,8 +123,8 @@ function Editor({ page, posts, reload }) {
             <div className="feed-profile-actions">
                 {photo && <button type="button" className="feed-primary" disabled={busy || !acknowledged} onClick={() => void run(async () => {
                     await submitMemberBanner(photo);setPhoto("");setAcknowledged(false);await reload();
-                },"Banner sent for private review.")}>Submit banner for review</button>}
-                {page.status && page.status !== "none" && <button type="button" className="feed-secondary" disabled={busy} onClick={() => void run(async () => {
+                },"Banner published.")}>Publish banner</button>}
+                {["approved", "pending"].includes(page.status) && <button type="button" className="feed-secondary" disabled={busy} onClick={() => void run(async () => {
                     await removeMemberBanner();await reload();
                 },"Custom banner removed.")}>Remove custom banner</button>}
             </div>

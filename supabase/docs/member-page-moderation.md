@@ -1,36 +1,10 @@
-# Member page banner review
+# Member page banner moderation
 
-Custom banner uploads start as `pending`. The signed-in owner can preview them; other adults receive only `approved` banners, and blocked accounts cannot read each other's page. Preset banners do not go through review. Uploads are capped at 300 KiB; the server checks the JPEG frame and strips metadata before retaining it. Use the app's image export/compression flow instead of submitting a file to SQL manually.
+When both member-page migrations are applied, new banners publish immediately after submission. Members do not need admin approval to edit their profile or change their banner. Only signed-in adults who are not blocked can view the banner. Uploads are capped at 300 KiB, with server-side JPEG validation and metadata removal. Members can report an image privately; moderators can hide that banner and restore it if appropriate. No report notifications are sent by email.
 
 ## Review in the Supabase dashboard
 
-Open **SQL Editor** on the correct project and list pending submissions:
-
-```sql
-select profile_id, banner_id, updated_at, octet_length(jpeg) as bytes
-from public.member_page_banners
-where status = 'pending'
-order by updated_at;
-```
-
-Copy the exact version ID for the image you are reviewing. To inspect it privately, export the base64 below, decode it to a local JPEG, and open it using a trusted local image viewer. Do not paste this data into an online decoder, share it, or open it as HTML. Discard the temporary local copy once reviewed.
-
-```sql
-select replace(encode(jpeg, 'base64'), chr(10), '') as jpeg_base64
-from public.member_page_banners
-where profile_id = '<PROFILE UUID>' and banner_id = '<BANNER UUID>';
-```
-
-Set the status only for the version you inspected. If nothing is returned, recheck the queue: the member may have replaced or removed it.
-
-```sql
-update public.member_page_banners
-set status = 'approved'
-where profile_id = '<PROFILE UUID>' and banner_id = '<BANNER UUID>' and status = 'pending'
-returning profile_id, banner_id, status;
-```
-
-For removal from public view, set that exact version's status to `hidden`. You can use **Table Editor → member_banner_reports** to read image reports privately, or list by time in SQL. Reports identify the image version they refer to. The app retains only one banner file per member; a report referring to a replaced or removed version does not keep that prior file.
+Open **Table Editor → member_banner_reports** to see private reports, or list them in **SQL Editor**:
 
 ```sql
 select profile_id, banner_id, reason, created_at
@@ -38,4 +12,23 @@ from public.member_banner_reports
 order by created_at desc;
 ```
 
-Ordinary member accounts have no direct table access to banners or reports, no approval RPC, and no admin privileges. Keep any moderation notes and downloaded images private.
+A report identifies the specific version it refers to. The app stores only one banner file per member. If a banner is replaced or removed, the report remains but the old image file is no longer available.
+
+To inspect a current version privately, export the base64 below, decode it to a local JPEG, and use a trusted local image viewer. Do not paste this data into an online decoder, share it, or open it as HTML. Discard the temporary local copy after review.
+
+```sql
+select replace(encode(jpeg, 'base64'), chr(10), '') as jpeg_base64
+from public.member_page_banners
+where profile_id = '<PROFILE UUID>' and banner_id = '<BANNER UUID>';
+```
+
+Hide only the reviewed version. An empty result means the banner changed, was removed, or was already hidden.
+
+```sql
+update public.member_page_banners
+set status = 'hidden'
+where profile_id = '<PROFILE UUID>' and banner_id = '<BANNER UUID>' and status = 'approved'
+returning profile_id, banner_id, status;
+```
+
+To restore the same version, swap the statuses in the query above. A hidden version remains private, and the same encoded image cannot be republished over that hidden version. Members may choose a different image for their banner. Ordinary member accounts have no direct table access to images or reports and cannot perform moderation actions. Earlier unpublished banners are not made visible automatically.
