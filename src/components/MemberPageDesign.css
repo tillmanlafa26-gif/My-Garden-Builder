@@ -21,3 +21,49 @@
 .member-page-section h3 { margin: 0 0 .5rem; }
 .member-page-section iframe { display: block; border: 0; border-radius: 12px; }
 @media (min-width: 760px) { .member-page-sections.layout-split { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; } }
+
+.member-page-design.accent-fern { --member-accent: #3f714d; }
+.member-page-design.accent-clay { --member-accent: #9d523e; }
+.member-page-design.accent-indigo { --member-accent: #495c9a; }
+.member-page-design.accent-plum { --member-accent: #7a4673; }
+.member-page-design.accent-slate { --member-accent: #556674; }
+
+.member-page-design.banner-size-slim > .member-page-hero > .member-page-banner { aspect-ratio: 6 / 1; }
+.member-page-design.banner-size-tall > .member-page-hero > .member-page-banner { aspect-ratio: 2.8 / 1; }
+
+.member-page-design.cards-outline > .member-page-hero,
+.member-page-design.cards-outline > .member-page-sections > .feed-card,
+.member-page-design.cards-outline > .member-page-sections > .member-page-section > .feed-card {
+    border-color: var(--member-accent);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.member-page-design.cards-flat > .member-page-hero,
+.member-page-design.cards-flat > .member-page-sections > .feed-card,
+.member-page-design.cards-flat > .member-page-sections > .member-page-section > .feed-card {
+    border-radius: 6px;
+    box-shadow: none;
+}
+
+.member-page-design.space-compact > .member-page-sections { gap: 8px; }
+.member-page-design.space-airy > .member-page-sections { gap: 22px; }
+.member-page-design.heading-classic > .member-page-hero .member-profile-identity h2,
+.member-page-design.heading-classic > .member-page-sections > .member-page-section > h3 {
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.member-design-code, .member-design-preview {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba(63, 112, 77, 0.25);
+    border-radius: 12px;
+}
+.member-design-code { display: grid; gap: 10px; }
+.member-design-code legend { font-weight: 700; }
+.member-design-code :is(p,pre) { margin: 0; }
+.member-design-code pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 8px; }
+.member-design-code textarea { box-sizing: border-box; resize: vertical; font-family: monospace; }
+.member-design-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.member-design-actions button { min-height: 44px; }
+.member-design-preview > small { display: block; margin-bottom: 6px; }

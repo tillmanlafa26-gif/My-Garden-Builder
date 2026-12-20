@@ -214,3 +214,13 @@ Existing reporting locations in **Supabase Dashboard → Table Editor**:
 - `content_reports`: Feed post and member profile reports. The schema also supports comment reports, but the app does not expose that control yet.
 - `garden_suggestions`: private feature, bug and general feedback.
 - `member_banner_reports`: private reports about approved custom banners.
+
+### Garden Page design codes
+
+Open **Settings → Account & Cloud Sync → Design your page**. Design controls include theme, accent, card style, spacing, headings, and banner height. Use a built-in preset or paste version 1 JSON under **Presets and design code**, then select **Apply to preview** and **Save page settings**. The built-in AI prompt lists supported keys and values. For example:
+
+```json
+{"version":1,"theme":"woodland","accent":"fern","cards":"outline","heading":"classic"}
+```
+
+Design codes contain visual settings and optional section order only. They do not include custom photos, music links, accounts, or featured-post IDs. Both the editor and the save endpoint accept only enumerated settings; there is no execution or display of arbitrary HTML, CSS, or scripts.

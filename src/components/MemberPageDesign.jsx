@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { BANNER_POLICY, BANNER_REPORT_REASONS, MEMBER_SECTIONS, MEMBER_STARTERS, MEMBER_THEMES, memberBannerUrl, normalizeMemberPage, readSpotifyLink, spotifyLink } from "../utils/memberPage";
+import { BANNER_POLICY, BANNER_REPORT_REASONS, MEMBER_SECTIONS, MEMBER_STARTERS, MEMBER_THEMES, MEMBER_VISUAL_FIELDS, memberBannerUrl, memberDesignClasses, normalizeMemberPage, readSpotifyLink, spotifyLink } from "../utils/memberPage";
 import { prepareMemberBanner, removeMemberBanner, reportMemberBanner, saveMemberPage, submitMemberBanner } from "../services/memberPageRepository";
+import MemberDesignCode from "./MemberDesignCode";
 import "./MemberPageDesign.css";
 
 const pickMap = options => Object.entries(options).map(([value,label]) => <option key={value} value={value}>{label}</option>);
@@ -86,8 +87,21 @@ function Editor({ page, posts, reload, openEditor }) {
                 <label>Theme<select value={draft.theme} onChange={e => set("theme",e.target.value)}>{pickMap(MEMBER_THEMES)}</select></label>
                 <label>Layout<select value={draft.layout} onChange={e => set("layout",e.target.value)}><option value="stacked">One column</option><option value="split">Two columns on wider screens</option></select></label>
                 <label>Starter banner<select value={draft.starter} onChange={e => set("starter",e.target.value)}>{pickMap(MEMBER_STARTERS)}</select></label>
+                {Object.entries(MEMBER_VISUAL_FIELDS).map(([key, { label, options }]) =>
+                    <label key={key}>{label}<select value={draft[key]} onChange={e => set(key, e.target.value)}>{pickMap(options)}</select></label>
+                )}
             </div>
-            <div className={`member-page-design theme-${draft.theme}`} aria-label="Theme and banner preview"><Banner starter={draft.starter} image={photo || page.banner}/></div>
+            <MemberDesignCode draft={draft} onApply={patch => setDraft(current => ({ ...current, ...patch }))} />
+            <section className={`${memberDesignClasses(draft)} member-design-preview`} aria-label="Design preview">
+                <small>Design preview</small>
+                <div className="feed-card member-page-hero">
+                    <Banner starter={draft.starter} image={photo || (page.status === "approved" ? page.banner : null)} />
+                    <div className="member-profile-identity"><h2>My Garden Page</h2></div>
+                </div>
+                {draft.sections.length ? <div className={`member-page-sections layout-${draft.layout}`}>
+                    {draft.sections.map(id => <div key={id} className="feed-card member-page-section"><h3>{MEMBER_SECTIONS[id]}</h3></div>)}
+                </div> : <p>No sections selected.</p>}
+            </section>
             <fieldset>
                 <legend>Sections and order</legend>
                 {draft.sections.map((id,index) => <div className="member-section-control" key={id}>
@@ -142,7 +156,7 @@ export default function MemberPageDesign({ page, profileId, mine, profile, posts
     const {settings} = page;
     const featured = settings.sections.includes("featured") && posts.find(post => post.id === settings.featuredId);
     const hasApprovedBanner = page.status === "approved" && Boolean(memberBannerUrl(page.banner));
-    return <div className={`member-page-design theme-${settings.theme}`}>
+    return <div className={memberDesignClasses(settings)}>
         <div className="feed-card member-page-hero">
             <Banner starter={settings.starter} image={hasApprovedBanner ? page.banner : null}/>
             {header}
