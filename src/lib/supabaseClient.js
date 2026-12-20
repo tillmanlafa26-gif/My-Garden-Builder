@@ -60,3 +60,16 @@ export function getRecoveryAuth() {
     }).auth;
     return recoveryAuth;
 }
+
+
+export function createPasswordChangeAuth() {
+    if (!hasSupabaseConfig || recoveryEntry) throw new Error("Account settings are unavailable.");
+    return createClient(supabaseUrl, supabaseAnonKey, {
+        auth: {
+            storageKey: "my-garden-builder-password-change",
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false
+        }
+    }).auth;
+}

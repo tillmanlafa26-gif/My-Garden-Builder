@@ -18,6 +18,7 @@ import { RECOVERY_PATH } from "../services/accountRecovery.js";
 import { isPasswordResetEnabled, temporaryAccountSession } from "../lib/supabaseClient.js";
 import { accountSessionChoiceUrl } from "../services/accountSessionMode.js";
 import PasswordField from "./PasswordField";
+import AccountPasswordSettings from "./AccountPasswordSettings";
 import "./CloudAccountPanel.css";
 
 function formatLastSynced(
@@ -684,6 +685,19 @@ function CloudAccountPanel({
                                         </Link>
                                     )
                                 }
+
+                                {cloudSync.profile?.id === cloudSync.user.id && (
+                                    <p>
+                                        <Link to={`/people/${cloudSync.user.id}?design=1`}
+                                            onClick={() => window.dispatchEvent(new CustomEvent("garden-close-settings"))}>
+                                            Design your page
+                                        </Link>
+                                        <br />
+                                        <small>Change your theme, banner, layout, and music.</small>
+                                    </p>
+                                )}
+
+                                <AccountPasswordSettings key={cloudSync.user.id} accountId={cloudSync.user.id} />
 
                                 <div
                                     className="app-settings-reset-actions"

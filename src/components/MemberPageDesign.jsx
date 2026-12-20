@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BANNER_POLICY, BANNER_REPORT_REASONS, MEMBER_SECTIONS, MEMBER_STARTERS, MEMBER_THEMES, memberBannerUrl, normalizeMemberPage, readSpotifyLink, spotifyLink } from "../utils/memberPage";
 import { prepareMemberBanner, removeMemberBanner, reportMemberBanner, saveMemberPage, submitMemberBanner } from "../services/memberPageRepository";
 import "./MemberPageDesign.css";
@@ -51,7 +51,11 @@ function GardenMusic({music, onReportMusic}) {
     </section>;
 }
 
-function Editor({ page, posts, reload }) {
+function Editor({ page, posts, reload, openEditor }) {
+    const summary = useRef(null);
+    useEffect(() => {
+        if (openEditor) summary.current?.focus();
+    }, [openEditor]);
     const [draft,setDraft] = useState(() => normalizeMemberPage(page.settings));
     const [spotify,setSpotify] = useState(() => spotifyLink(page.settings.spotify));
     const [photo,setPhoto] = useState("");
@@ -72,8 +76,8 @@ function Editor({ page, posts, reload }) {
         [adjusted[index],adjusted[index+direction]] = [adjusted[index+direction],adjusted[index]];
         set("sections",adjusted);
     }
-    return <details className="feed-card member-page-editor">
-        <summary>Customize my garden page</summary>
+    return <details className="feed-card member-page-editor" open={openEditor || undefined}>
+        <summary ref={summary}>Customize my garden page</summary>
         <form className="member-page-form" onSubmit={event => {event.preventDefault(); void run(async () => {
             await saveMemberPage({...draft,spotify:readSpotifyLink(spotify)});
             await reload();
@@ -133,7 +137,7 @@ function Editor({ page, posts, reload }) {
     </details>;
 }
 
-export default function MemberPageDesign({ page, profileId, mine, profile, posts, renderPost, reload, onReportMusic, header }) {
+export default function MemberPageDesign({ page, profileId, mine, profile, posts, renderPost, reload, onReportMusic, header, editorVisit }) {
     if (!page) return <><div className="feed-card">{header}{profile.bio && <p className="feed-body">{profile.bio}</p>}</div>{posts.map(renderPost)}</>;
     const {settings} = page;
     const featured = settings.sections.includes("featured") && posts.find(post => post.id === settings.featuredId);
@@ -144,7 +148,7 @@ export default function MemberPageDesign({ page, profileId, mine, profile, posts
             {header}
             {!mine && hasApprovedBanner && page.bannerId && <BannerReport key={page.bannerId} profileId={profileId} bannerId={page.bannerId}/>}
         </div>
-        {mine && <Editor page={page} posts={posts} reload={reload}/>}
+        {mine && <Editor key={editorVisit || "default-editor"} page={page} posts={posts} reload={reload} openEditor={Boolean(editorVisit)}/>}
         <div className={`member-page-sections layout-${settings.layout}`}>
             {settings.sections.map(section => {
                 if (section === "about" && profile.bio) return <section className="feed-card member-page-section" key={section}><h3>About</h3><p className="feed-body">{profile.bio}</p></section>;

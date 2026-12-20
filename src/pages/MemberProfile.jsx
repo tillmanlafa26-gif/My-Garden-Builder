@@ -3,7 +3,7 @@ import {
     useState
 } from "react";
 
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 
 import BottomNav from "../components/BottomNav";
 import FeedPost from "../components/FeedPost";
@@ -32,6 +32,9 @@ function initials(name) {
 function MemberProfile({ cloudSync, profileId }) {
     const signedIn = Boolean(cloudSync?.user);
     const mine = signedIn && cloudSync.user.id === profileId;
+    const location = useLocation();
+    const editorVisit = mine && new URLSearchParams(location.search).get("design") === "1"
+        ? location.key : null;
     const [profile, setProfile] = useState(null);
     const [posts, setPosts] = useState([]);
     const [featuredPost, setFeaturedPost] = useState(null);
@@ -274,7 +277,7 @@ function MemberProfile({ cloudSync, profileId }) {
             )}
 
             {profile && (
-                <MemberPageDesign page={blocked ? null : memberPage} profileId={profileId} profile={profile} mine={mine}
+                <MemberPageDesign page={blocked ? null : memberPage} profileId={profileId} profile={profile} mine={mine} editorVisit={editorVisit}
                     posts={displayedPosts} renderPost={renderPost} reload={reloadMemberPage}
                     onReportMusic={() => {setReportKind("music");setReportText("");setReportOpen(true);}}
                     header={<div className="member-profile-identity">
