@@ -189,6 +189,19 @@ export async function fetchPostsByAuthor(profileId, cursor = null, limit = PAGE_
     };
 }
 
+export async function fetchMemberFeaturedPost(profileId, postId) {
+    const supabase = getSupabase();
+    const user = await currentUser();
+    const { data, error } = await supabase
+        .from("posts")
+        .select("id, author_id, body, photo_path, created_at, like_count, comment_count")
+        .eq("id", postId)
+        .eq("author_id", profileId)
+        .maybeSingle();
+    raise(error, "Could not load the featured post.");
+    return data ? (await decoratePosts([data], user.id))[0] : null;
+}
+
 export async function createPost({ body, photoFile }) {
     const text = String(body || "").trim();
 

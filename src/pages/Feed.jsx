@@ -5,6 +5,8 @@ import {
     useState
 } from "react";
 
+import { Link } from "react-router";
+
 import BottomNav from "../components/BottomNav";
 import FeedPost from "../components/FeedPost";
 import {
@@ -275,6 +277,7 @@ function Feed({ cloudSync }) {
                 <p>
                     Share a plant, a bed, or what you are growing. Your private garden plan stays private.
                 </p>
+                {ready && <Link className="feed-back" to={`/people/${cloudSync.user.id}`}>My Garden Page</Link>}
             </header>
 
             {preview && (

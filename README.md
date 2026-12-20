@@ -203,3 +203,14 @@ npm run preview   serve the production build
 After the private-suggestions migration is applied, signed-in adult members can use **App Menu → Suggestion Box**. The database permits up to three new suggestions per account per rolling 24 hours. Suggestions do not appear in the Garden Feed, and neither guests nor signed-in members can read the suggestions table through the app API.
 
 Project administrators can review them in **Supabase Dashboard → Table Editor → public → garden_suggestions**, sorted by `created_at` newest first. Use this private dashboard rather than publishing or sharing its rows. No additional secret or email integration is required.
+
+## Member pages and image moderation
+
+After `20261219180000_member_page_customization.sql` is applied, an adult member can open **Feed → My Garden Page → Customize my garden page**. Themes, section order, featured posts and Spotify track/playlist settings are validated on the server. Only existing Feed posts may be featured; private plans cannot be published here. Spotify connections are made only after a visitor clicks **Load Spotify player**.
+
+A custom banner remains private until an administrator approves it; only one compressed JPEG per profile is stored. Project admins can review the latest submissions and hide or approve a specific version as described in [the private moderation runbook](supabase/docs/member-page-moderation.md). User image reports are kept separately from general content reports. Nothing is sent by email.
+
+Existing reporting locations in **Supabase Dashboard → Table Editor**:
+- `content_reports`: Feed post and member profile reports. The schema also supports comment reports, but the app does not expose that control yet.
+- `garden_suggestions`: private feature, bug and general feedback.
+- `member_banner_reports`: private reports about approved custom banners.

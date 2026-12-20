@@ -7,10 +7,13 @@ import { Link, useParams } from "react-router";
 
 import BottomNav from "../components/BottomNav";
 import FeedPost from "../components/FeedPost";
+import MemberPageDesign from "../components/MemberPageDesign";
+import { getMemberPage } from "../services/memberPageRepository";
 import {
     blockUser,
     fetchBlockStatus,
     fetchFollowState,
+    fetchMemberFeaturedPost,
     fetchPostsByAuthor,
     fetchPublicProfile,
     followUser,
@@ -26,12 +29,13 @@ function initials(name) {
     return String(name || "G").trim().slice(0, 1).toUpperCase();
 }
 
-function MemberProfile({ cloudSync }) {
-    const { profileId } = useParams();
+function MemberProfile({ cloudSync, profileId }) {
     const signedIn = Boolean(cloudSync?.user);
     const mine = signedIn && cloudSync.user.id === profileId;
     const [profile, setProfile] = useState(null);
     const [posts, setPosts] = useState([]);
+    const [featuredPost, setFeaturedPost] = useState(null);
+    const [memberPage, setMemberPage] = useState(null);
     const [follow, setFollow] = useState({
         following: false,
         followers: 0,
@@ -43,6 +47,7 @@ function MemberProfile({ cloudSync }) {
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const [reportOpen, setReportOpen] = useState(false);
+    const [reportKind, setReportKind] = useState("member");
     const [reportText, setReportText] = useState("");
     const requestKey = cloudSync?.configured && signedIn && profileId
         ? profileId
@@ -56,6 +61,8 @@ function MemberProfile({ cloudSync }) {
         setMessage("");
         setProfile(null);
         setPosts([]);
+        setMemberPage(null);
+        setFeaturedPost(null);
         setBlocked(false);
     }
 
@@ -85,6 +92,19 @@ function MemberProfile({ cloudSync }) {
             setPosts(page.posts);
             setFollow(nextFollow);
             setBlocked(isBlocked);
+            if (!isBlocked) {
+                void getMemberPage(profileId).then(async nextPage => {
+                    if (cancelled) return;
+                    setMemberPage(nextPage);
+                    const featured = nextPage?.settings?.featuredId;
+                    if (featured && !page.posts.some(post => post.id === featured)) {
+                        const row = await fetchMemberFeaturedPost(profileId,featured);
+                        if (!cancelled) setFeaturedPost(row);
+                    }
+                }).catch(() => {
+                    // If the separate customization migration is absent, keep normal profiles available.
+                });
+            }
         }).catch((loadError) => {
             if (!cancelled) {
                 setError(loadError.message);
@@ -96,7 +116,12 @@ function MemberProfile({ cloudSync }) {
         };
     }, [requestKey, profileId]);
 
+    async function reloadMemberPage() {
+        setMemberPage(await getMemberPage(profileId));
+    }
+
     function changePost(postId, updater) {
+        setFeaturedPost(current => current?.id === postId ? updater(current) : current);
         setPosts((current) => current.map((item) => (
             item.id === postId ? updater(item) : item
         )));
@@ -143,10 +168,13 @@ function MemberProfile({ cloudSync }) {
             if (blocked) {
                 await unblockUser(profileId);
                 setBlocked(false);
+                try { await reloadMemberPage(); } catch { /* Conventional profile is still available. */ }
                 setMessage("Unblocked.");
             } else {
                 await blockUser(profileId);
                 setBlocked(true);
+                setMemberPage(null);
+                setFeaturedPost(null);
                 setPosts([]);
                 setMessage("Blocked. Their posts are hidden.");
             }
@@ -165,7 +193,7 @@ function MemberProfile({ cloudSync }) {
         try {
             await reportContent({
                 reportedUserId: profileId,
-                reason: reportText
+                reason: reportKind === "music" ? `Spotify music or cover art: ${reportText.trim()}` : reportText
             });
             setReportOpen(false);
             setReportText("");
@@ -204,6 +232,19 @@ function MemberProfile({ cloudSync }) {
 
     const name = profile?.display_name || "Gardener";
 
+    const displayedPosts = featuredPost && !posts.some(post => post.id === featuredPost.id) ? [...posts,featuredPost] : posts;
+    const renderPost = post => <FeedPost
+        key={post.id}
+        post={post}
+        currentUserId={cloudSync?.user?.id || ""}
+        onChange={changePost}
+        onRemove={postId => {
+            setPosts(current => current.filter(item => item.id !== postId));
+            setFeaturedPost(current => current?.id === postId ? null : current);
+        }}
+        onBlocked={() => handleBlock()}
+    />;
+
     return (
         <div className="app-container leafy-app feed-page">
             <header className="app-header feed-header">
@@ -233,7 +274,10 @@ function MemberProfile({ cloudSync }) {
             )}
 
             {profile && (
-                <section className="feed-card">
+                <MemberPageDesign page={blocked ? null : memberPage} profileId={profileId} profile={profile} mine={mine}
+                    posts={displayedPosts} renderPost={renderPost} reload={reloadMemberPage}
+                    onReportMusic={() => {setReportKind("music");setReportText("");setReportOpen(true);}}
+                    header={<div className="member-profile-identity">
                     <div className="feed-profile-top">
                         {profile.avatarUrl ? (
                             <img className="feed-avatar" src={profile.avatarUrl} alt="" />
@@ -250,7 +294,6 @@ function MemberProfile({ cloudSync }) {
                             </p>
                         </div>
                     </div>
-                    {profile.bio && <p className="feed-body">{profile.bio}</p>}
                     <div className="feed-profile-actions">
                         {!mine && (
                             <button
@@ -271,7 +314,7 @@ function MemberProfile({ cloudSync }) {
                             <button
                                 type="button"
                                 className="feed-quiet"
-                                onClick={() => setReportOpen((open) => !open)}
+                                onClick={() => {setReportKind("member");setReportText("");setReportOpen(reportKind !== "member" || !reportOpen);}}
                             >
                                 Report
                             </button>
@@ -295,11 +338,11 @@ function MemberProfile({ cloudSync }) {
                     {reportOpen && (
                         <form className="feed-report" onSubmit={handleReport}>
                             <label>
-                                Why are you reporting this member?
+                                {reportKind === "music" ? "Why are you reporting this music or cover art?" : "Why are you reporting this member?"}
                                 <textarea
                                     value={reportText}
                                     onChange={(event) => setReportText(event.target.value)}
-                                    maxLength={280}
+                                    maxLength={reportKind === "music" ? 250 : 280}
                                     required
                                 />
                             </label>
@@ -308,25 +351,16 @@ function MemberProfile({ cloudSync }) {
                             </button>
                         </form>
                     )}
-                </section>
-            )}
-
-            {posts.map((post) => (
-                <FeedPost
-                    key={post.id}
-                    post={post}
-                    currentUserId={cloudSync?.user?.id || ""}
-                    onChange={changePost}
-                    onRemove={(postId) => {
-                        setPosts((current) => current.filter((item) => item.id !== postId));
-                    }}
-                    onBlocked={() => handleBlock()}
+                    </div>}
                 />
-            ))}
+            )}
 
             <BottomNav />
         </div>
     );
 }
 
-export default MemberProfile;
+export default function MemberProfileRoute({cloudSync}) {
+    const { profileId } = useParams();
+    return <MemberProfile key={profileId} profileId={profileId} cloudSync={cloudSync}/>;
+}
