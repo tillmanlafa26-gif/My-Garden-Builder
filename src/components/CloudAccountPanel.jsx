@@ -15,7 +15,8 @@ import {
 import { getDisplayNameChangeStatus } from "../services/cloudGardenRepository";
 import Icon from "./Icon";
 import { RECOVERY_PATH } from "../services/accountRecovery.js";
-import { isPasswordResetEnabled } from "../lib/supabaseClient.js";
+import { isPasswordResetEnabled, temporaryAccountSession } from "../lib/supabaseClient.js";
+import { accountSessionChoiceUrl } from "../services/accountSessionMode.js";
 import PasswordField from "./PasswordField";
 import "./CloudAccountPanel.css";
 
@@ -770,9 +771,20 @@ function CloudAccountPanel({
                                         An account is optional for planning. Adults 18 and older can create one to sync gardens and use the Feed.
                                     </p>
                                     {mode === "signin" && (
-                                        <p>
-                                            An existing account opens its cloud garden. If you have a draft here, sign out later to return to it.
-                                        </p>
+                                        <>
+                                            <p>An existing account opens its cloud garden. If you have a draft here, sign out later to return to it.</p>
+                                            <fieldset className="cloud-account-session-choice">
+                                                <legend>Sign-in on this device</legend>
+                                                <p>{temporaryAccountSession
+                                                    ? "Temporary sign-in is on. Reloading or closing this page ends this sign-in."
+                                                    : "Keep me signed in is on. You can return without entering your password again while the session is valid."}</p>
+                                                <a href={accountSessionChoiceUrl(window.location, !temporaryAccountSession)} aria-disabled={busy}
+                                                    onClick={event => { if (busy) event.preventDefault(); }}>
+                                                    {temporaryAccountSession ? "Use Keep me signed in" : "Use temporary sign-in instead"}
+                                                </a>
+                                                {!temporaryAccountSession && <small>On a shared device, use temporary sign-in and sign out before leaving.</small>}
+                                            </fieldset>
+                                        </>
                                     )}
                                 </div>
 

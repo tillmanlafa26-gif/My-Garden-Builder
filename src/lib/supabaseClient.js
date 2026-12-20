@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { createRecoveryStorage, isRecoveryPage } from "../services/accountRecovery.js";
+import { accountSessionOptions, isTemporaryAccountSession } from "../services/accountSessionMode.js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabaseAnonKey =
@@ -17,16 +18,14 @@ export const isPasswordResetEnabled = hasSupabaseConfig &&
 
 const recoveryEntry = typeof window !== "undefined" &&
     isRecoveryPage(window.location.pathname);
+const accountSearch = typeof window === "undefined" ? "" : window.location.search;
+export const temporaryAccountSession = !recoveryEntry && isTemporaryAccountSession(accountSearch);
 const supabase = hasSupabaseConfig && !recoveryEntry
     ? createClient(
         supabaseUrl,
         supabaseAnonKey,
         {
-            auth: {
-                persistSession: true,
-                autoRefreshToken: true,
-                detectSessionInUrl: true
-            }
+            auth: accountSessionOptions(accountSearch)
         }
     )
     : null;

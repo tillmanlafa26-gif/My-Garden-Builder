@@ -62,3 +62,14 @@ html.dark-mode .cloud-account-form input {
 }
 
 .cloud-account-recovery-links a { text-decoration: underline; }
+
+.cloud-account-session-choice {
+    display: grid;
+    gap: .35rem;
+    border: 1px solid currentColor;
+    border-radius: .7rem;
+    padding: .6rem .75rem;
+    min-width: 0;
+}
+.cloud-account-session-choice p { margin: 0; }
+.cloud-account-session-choice a { display: inline-block; text-decoration: underline; padding-block: .25rem; }
