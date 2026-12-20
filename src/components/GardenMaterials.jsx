@@ -225,6 +225,12 @@ function GardenMaterials({
             }
 
 
+            {materialPlan.soilRecipe && <section className="material-assumptions" aria-labelledby="outdoor-soil-recipe">
+                <h3 id="outdoor-soil-recipe">Soil Recipe</h3>
+                <p><strong>{materialPlan.soilRecipe.title}</strong></p>
+                <ul>{materialPlan.soilRecipe.guidance.map(tip => <li key={tip}>{tip}</li>)}</ul>
+            </section>}
+
             <GardenShoppingTools
                 layout={layout}
                 materialPlan={materialPlan}
@@ -248,24 +254,7 @@ function GardenMaterials({
                 </p>
 
 
-                <p>
 
-                    Current soil strategy:{" "}
-
-                    <strong className="capitalize-text">
-
-                        {
-                            assumptions
-                                .soilStrategy
-                                .replaceAll(
-                                    "-",
-                                    " "
-                                )
-                        }
-
-                    </strong>
-
-                </p>
 
 
             </div>

@@ -1,24 +1,5 @@
+import { getSoilRecipe } from "./soilRecipe.js";
 import { planRaisedBedCuts } from "./raisedBedCutList.js";
-
-function roundNumber(
-    value,
-    decimals = 1
-) {
-
-    const multiplier =
-        10 ** decimals;
-
-
-    return (
-        Math.round(
-            value *
-            multiplier
-        ) /
-        multiplier
-    );
-
-}
-
 
 function roundUp(
     value
@@ -56,72 +37,6 @@ function createMaterial({
 
 /* =========================
    SOIL MIXES
-========================= */
-
-const soilStrategies = {
-
-    balanced: {
-
-        soil:
-            60,
-
-        compost:
-            30,
-
-        aeration:
-            10
-
-    },
-
-    "compost-rich": {
-
-        soil:
-            45,
-
-        compost:
-            45,
-
-        aeration:
-            10
-
-    },
-
-    basic: {
-
-        soil:
-            70,
-
-        compost:
-            20,
-
-        aeration:
-            10
-
-    }
-
-};
-
-
-function normalizeSoilStrategy(
-    value
-) {
-    if (
-        value ===
-        "budget"
-    ) {
-        return "basic";
-    }
-
-
-    return (
-        value ||
-        "balanced"
-    );
-}
-
-
-/* =========================
-   LUMBER NAME
 ========================= */
 
 function getLumberName(
@@ -185,29 +100,6 @@ function calculateRaisedBedMaterials(
         buildOptions.bedMaterial ||
         "cedar";
 
-
-    const soilStrategy =
-        normalizeSoilStrategy(
-            buildOptions.soilStrategy
-        );
-
-
-    const soilMix =
-        soilStrategies[
-            soilStrategy
-        ] ||
-        soilStrategies.balanced;
-
-
-    const bedHeightFeet =
-        heightInches /
-        12;
-
-
-    const totalGrowingArea = raisedBeds.reduce(
-        (area, bed) => area + bed.width * bed.length,
-        0
-    );
 
     const materials = [];
 
@@ -345,150 +237,6 @@ function calculateRaisedBedMaterials(
     }
 
 
-    /* =========================
-       SOIL
-    ========================= */
-
-    const totalFillVolume =
-        totalGrowingArea *
-        bedHeightFeet;
-
-
-    const gardenSoil =
-        totalFillVolume *
-        (
-            soilMix.soil /
-            100
-        );
-
-
-    const compost =
-        totalFillVolume *
-        (
-            soilMix.compost /
-            100
-        );
-
-
-    const aeration =
-        totalFillVolume *
-        (
-            soilMix.aeration /
-            100
-        );
-
-
-    materials.push(
-
-        createMaterial({
-
-            id:
-                "total-bed-fill",
-
-            category:
-                "Growing Medium",
-
-            name:
-                "Total raised-bed fill",
-
-            quantity:
-                roundNumber(
-                    totalFillVolume
-                ),
-
-            unit:
-                "cu ft",
-
-            note:
-                `${roundNumber(
-                    totalFillVolume /
-                    27,
-                    2
-                )} cubic yards total.`
-
-        }),
-
-        createMaterial({
-
-            id:
-                "garden-soil",
-
-            category:
-                "Growing Medium",
-
-            name:
-                "Garden soil",
-
-            quantity:
-                roundNumber(
-                    gardenSoil
-                ),
-
-            volumeCuFt: gardenSoil,
-
-            unit:
-                "cu ft",
-
-            note:
-                `${soilMix.soil}% of selected soil mix.`
-
-        }),
-
-        createMaterial({
-
-            id:
-                "compost-fill",
-
-            category:
-                "Growing Medium",
-
-            name:
-                "Compost",
-
-            quantity:
-                roundNumber(
-                    compost
-                ),
-
-            volumeCuFt: compost,
-
-            unit:
-                "cu ft",
-
-            note:
-                `${soilMix.compost}% of selected soil mix.`
-
-        }),
-
-        createMaterial({
-
-            id:
-                "aeration-fill",
-
-            category:
-                "Growing Medium",
-
-            name:
-                "Aeration material",
-
-            quantity:
-                roundNumber(
-                    aeration
-                ),
-
-            volumeCuFt: aeration,
-
-            unit:
-                "cu ft",
-
-            note:
-                `${soilMix.aeration}% of selected soil mix.`
-
-        })
-
-    );
-
-
     return materials;
 
 }
@@ -584,7 +332,8 @@ function calculateTrellisMaterials(
 
 function calculateIrrigationMaterials(
     layout,
-    raisedBeds
+    raisedBeds,
+    buildOptions
 ) {
 
     const irrigationItems =
@@ -604,6 +353,10 @@ function calculateIrrigationMaterials(
 
     }
 
+
+    const rawSupplyDistance = buildOptions.spigotDistanceFeet;
+    const supplyDistance = rawSupplyDistance == null || String(rawSupplyDistance).trim() === ""
+        ? null : Number(rawSupplyDistance);
 
     const mainLine =
         irrigationItems.reduce(
@@ -749,7 +502,8 @@ function calculateIrrigationMaterials(
                 1,
 
             unit:
-                "timer"
+                "timer",
+            note: "Skip a separate timer if your compatible kit already includes one."
 
         }),
 
@@ -768,9 +522,25 @@ function calculateIrrigationMaterials(
                 1,
 
             unit:
-                "regulator"
+                "regulator",
+            note: "Match the pressure to the drip kit. Skip a separate regulator if included."
 
-        })
+        }),
+        createMaterial({
+            id: "drip-filter", category: "Irrigation", name: "Compatible drip filter",
+            quantity: 1, unit: "filter",
+            note: "Match the filtration rating and fittings to your drip kit; skip if already included."
+        }),
+        createMaterial({
+            id: "backflow-protection", category: "Irrigation", name: "Backflow protection (verify requirements)",
+            quantity: 1, unit: "device",
+            note: "Confirm the appropriate device with the manufacturer and local water authority. Do not duplicate an approved compatible device already installed."
+        }),
+        ...(Number.isFinite(supplyDistance) && supplyDistance > 0 ? [createMaterial({
+            id: "irrigation-supply-line", category: "Irrigation", name: "Water-source supply hose or line",
+            quantity: Math.ceil(supplyDistance), unit: "ft",
+            note: "Separate from in-garden tubing. Based on your measured route; verify fittings and practical slack before buying."
+        })] : [])
 
     ];
 
@@ -877,26 +647,6 @@ function calculateOtherMaterials(
 
                 unit:
                     "containers"
-
-            }),
-
-            createMaterial({
-
-                id:
-                    "container-mix",
-
-                category:
-                    "Growing Medium",
-
-                name:
-                    "Potting mix",
-
-                quantity:
-                    containers.length *
-                    2,
-
-                unit:
-                    "cu ft"
 
             })
 
@@ -1065,6 +815,7 @@ export function calculateGardenMaterials(
     const lumberCutList = raisedBeds.length && buildOptions.bedMaterial !== "metal"
         ? planRaisedBedCuts(raisedBeds, courses)
         : null;
+    const soilRecipe = getSoilRecipe(layout, buildOptions);
     const materials = [
 
         ...calculateRaisedBedMaterials(
@@ -1080,12 +831,14 @@ export function calculateGardenMaterials(
 
         ...calculateIrrigationMaterials(
             layout,
-            raisedBeds
+            raisedBeds,
+            buildOptions
         ),
 
         ...calculateOtherMaterials(
             layout
-        )
+        ),
+        ...soilRecipe.materials
 
     ];
 
@@ -1104,7 +857,9 @@ export function calculateGardenMaterials(
     return {
 
         version:
-            3,
+            4,
+
+        soilRecipe,
 
         lumberCutList,
 
@@ -1140,10 +895,7 @@ export function calculateGardenMaterials(
                 ) ||
                 3,
 
-            soilStrategy:
-                normalizeSoilStrategy(
-                    buildOptions.soilStrategy
-                )
+            soilStrategy: soilRecipe.strategy
 
         },
 

@@ -1,0 +1,6 @@
+.planner-soil-options { border: 1px solid #dce5c5; border-radius: .65rem; padding: .75rem; margin: .75rem 0; }
+.planner-soil-options > summary { cursor: pointer; font-weight: 650; }
+.planner-soil-options select { display: block; width: 100%; max-width: none; font-size: 1rem; margin-top: .25rem; }
+.planner-soil-options p { font-size: .82rem; margin: .35rem 0; }
+html.dark-mode .planner-soil-options { border-color: #50633e; }
+@media (max-width: 380px) { .planner-soil-options .studio-build-options { grid-template-columns: minmax(0, 1fr); } }

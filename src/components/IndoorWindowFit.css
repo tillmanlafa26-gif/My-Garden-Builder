@@ -1,0 +1,11 @@
+.window-fit { display: grid; gap: .85rem; padding: 1rem; }
+.window-fit h2,.window-fit h3,.window-fit p { margin: 0; }
+.window-fit-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .65rem; }
+.window-fit label { display: grid; gap: .25rem; }
+.window-fit label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; }
+.window-fit-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.window-fit button { min-height: 44px; }
+.window-fit-picture { position: relative; max-width: 36rem; width: 100%; cursor: crosshair; }
+.window-fit-picture img { display: block; width: 100%; }
+.window-fit-picture button { position: absolute; transform: translate(-50%,-50%); border-radius: 100%; min-width: 44px; }
+.window-fit-matches { display: grid; gap: .5rem; }

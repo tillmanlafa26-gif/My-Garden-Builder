@@ -588,7 +588,17 @@ export function generateBuildPlan({
             );
 
 
+        const supplyLine = findMaterial(materialPlan, "irrigation-supply-line");
+        const distance = buildOptions?.spigotDistanceFeet;
+        const measured = distance != null && String(distance).trim() !== ""
+            && Number.isFinite(Number(distance)) && Number(distance) >= 0;
         const steps = [
+            supplyLine
+                ? `Verify the measured source-to-garden route and fittings for approximately ${supplyLine.quantity} ft of separate supply line.`
+                : measured ? "No separate supply line was measured. Verify where the drip system connects to the source."
+                    : "Measure the actual route from the water source to the drip system before buying supply hose.",
+            "Check the kit contents to avoid buying duplicate timer, regulator, filter, or backflow components.",
+            "Follow the kit instructions and local water authority requirements for backflow protection; verify fittings, supply pressure, and compatible filtration.",
             "Lay out the main irrigation line before burying, fastening, or covering any tubing.",
             "Route branch lines to each growing structure.",
             "Use separate drip runs where practical so water is distributed throughout each raised bed.",
@@ -642,85 +652,12 @@ export function generateBuildPlan({
        GROWING MEDIUM
     ========================= */
 
-    if (
-        raisedBeds.length >
-        0 ||
-        containers.length >
-        0
-    ) {
-        const totalFill =
-            findMaterial(
-                materialPlan,
-                "total-bed-fill"
-            );
-
-
-        const soil =
-            findMaterial(
-                materialPlan,
-                "garden-soil"
-            );
-
-
-        const compost =
-            findMaterial(
-                materialPlan,
-                "compost-fill"
-            );
-
-
-        const aeration =
-            findMaterial(
-                materialPlan,
-                "aeration-fill"
-            );
-
-
+    if (materialPlan?.soilRecipe) {
+        const recipe = materialPlan.soilRecipe;
         const steps = [
-            "Confirm all bed frames and irrigation lines are positioned correctly before adding soil.",
-            "Mix the growing-medium components as evenly as practical.",
-            "Fill raised beds gradually instead of dumping all material into one location.",
-            "Lightly water the growing mix as the beds are filled to help settle the material.",
-            "Leave some space below the top edge of each raised bed to reduce soil loss during watering."
+            ...recipe.guidance,
+            ...recipe.materials.map(item => `${item.name}: about ${item.quantity} ${item.unit}.`)
         ];
-
-
-        if (
-            totalFill
-        ) {
-            steps.push(
-                `Plan for approximately ${totalFill.quantity} ${totalFill.unit} of total raised-bed fill.`
-            );
-        }
-
-
-        if (
-            soil
-        ) {
-            steps.push(
-                `Garden soil: approximately ${soil.quantity} ${soil.unit}.`
-            );
-        }
-
-
-        if (
-            compost
-        ) {
-            steps.push(
-                `Compost: approximately ${compost.quantity} ${compost.unit}.`
-            );
-        }
-
-
-        if (
-            aeration
-        ) {
-            steps.push(
-                `Aeration material: approximately ${aeration.quantity} ${aeration.unit}.`
-            );
-        }
-
-
         stages.push(
             createStage({
                 id:
@@ -733,10 +670,10 @@ export function generateBuildPlan({
                     "🌱",
 
                 title:
-                    "Add the Growing Medium",
+                    "Prepare the Growing Medium",
 
                 description:
-                    "Fill the growing structures using the recommended soil quantities.",
+                    "Follow the soil recipe for your growing setup.",
 
                 steps
             })

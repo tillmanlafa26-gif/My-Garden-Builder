@@ -1168,6 +1168,7 @@ export function generateIndoorLayout({
     unit = "ft",
     indoorSpaceType = "shelf",
     selectedPlants = [],
+    supplementalLightPlantIds = [],
     sunlight = "partial"
 }) {
     const dimensions = {
@@ -1208,9 +1209,9 @@ export function generateIndoorLayout({
                         plantId
                     )
             )
-            .filter(
-                Boolean
-            );
+            .filter(Boolean)
+            .map(plant => supplementalLightPlantIds.includes(plant.id)
+                ? { ...plant, lightLevel: "grow-light" } : plant);
 
 
     const definition =

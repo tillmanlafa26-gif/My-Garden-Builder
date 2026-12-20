@@ -348,8 +348,8 @@ function Garden({
 
 
     const savedMaterialPlan = designSpace.materials || null;
-    // Recalculate older saved outdoor plans so they don't retain undercounted lumber.
-    const refreshOutdoorPlan = !isIndoorSpace && layout && savedMaterialPlan && savedMaterialPlan.version !== 3;
+    // Refresh saved outdoor estimates when the materials model changes.
+    const refreshOutdoorPlan = !isIndoorSpace && layout && savedMaterialPlan && savedMaterialPlan.version !== 4;
     const materialPlan = refreshOutdoorPlan
         ? calculateGardenMaterials(layout, designSpace.buildOptions || savedMaterialPlan.buildOptions)
         : savedMaterialPlan;

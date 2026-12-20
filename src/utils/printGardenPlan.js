@@ -113,6 +113,19 @@ export function openPrintableGardenPlan({ layout, indoorLayout, materialPlan, bu
     add(document.body, "h1", "My Garden Builder · Build and shopping plan");
     if (indoorLayout) drawIndoorLayout(document, document.body, indoorLayout, add);
     else drawLayout(document, document.body, layout, add);
+    if (materialPlan.soilRecipe) {
+        add(document.body, "h2", "Soil Recipe");
+        add(document.body, "h3", materialPlan.soilRecipe.title);
+        const guidance = add(document.body, "ul");
+        for (const tip of materialPlan.soilRecipe.guidance) add(guidance, "li", tip);
+    }
+    for (const [title, notes] of [["Before You Build", buildPlan?.sitePlanningNotes], ["Indoor plant spots", buildPlan?.indoorPlacementNotes]]) {
+        if (notes?.length) {
+            add(document.body, "h2", title);
+            const list = add(document.body, "ul");
+            for (const tip of notes) add(list, "li", tip);
+        }
+    }
     add(document.body, "h2", "Materials checklist");
     const list = add(document.body, "ul");
     for (const item of materialPlan.materials) {
