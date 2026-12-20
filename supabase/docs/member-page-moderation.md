@@ -32,3 +32,9 @@ returning profile_id, banner_id, status;
 ```
 
 To restore the same version, swap the statuses in the query above. A hidden version remains private, and the same encoded image cannot be republished over that hidden version. Members may choose a different image for their banner. Ordinary member accounts have no direct table access to images or reports and cannot perform moderation actions. Earlier unpublished banners are not made visible automatically.
+
+## Owner moderation in Garden Feed
+
+After applying the owner moderation migration, a project administrator can grant an existing, verified account access by inserting its Auth UUID into `garden_admin.owners` in SQL Editor. Verify the account with the owner first. Do not provision via a display name or editable user metadata, and don't add personal emails or UUIDs to the repository. Removing that row revokes access to every moderation operation.
+
+The **Moderation** panel in Garden Feed lists reported banners, general content reports, and suggestions. It does not require member edits to be approved. Banner review opens the exact version identified by the report. Hiding or restoring updates only that version and records the action in `garden_admin.banner_actions`. Replaced images cannot be reviewed or changed from older reports. General content reports are read-only in the panel; it does not delete posts, ban accounts, or send email.

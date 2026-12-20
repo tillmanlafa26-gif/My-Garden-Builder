@@ -9,6 +9,7 @@ import { Link } from "react-router";
 
 import BottomNav from "../components/BottomNav";
 import FeedPost from "../components/FeedPost";
+import OwnerModeration from "../components/OwnerModeration";
 import {
     blockUser,
     createPost,
@@ -279,6 +280,8 @@ function Feed({ cloudSync }) {
                 </p>
                 {ready && <Link className="feed-back" to={`/people/${cloudSync.user.id}`}>My Garden Page</Link>}
             </header>
+
+            {ready && <OwnerModeration key={userId} />}
 
             {preview && (
                 <p className="feed-notice" role="status">
