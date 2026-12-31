@@ -131,6 +131,7 @@ export async function syncWateringNotifications({
                 ? `Check moisture for ${plantName}.`
                 : `Time to water ${plantName}.`,
             schedule: { at: when, allowWhileIdle: true },
+            isExactNotification: false,
             channelId: CHANNEL_ID,
             extra: {
                 kind: "watering",

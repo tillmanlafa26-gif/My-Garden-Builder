@@ -116,8 +116,8 @@ Never add the Supabase service-role key.
 If the keystore secrets are missing, the workflow still builds a bundle so the project can be checked, but Play will not accept an unsigned or debug-signed file for production. Add the secrets, then run the workflow again.
 
 App id: `com.natetillman.mygardenbuilder`  
-First version name: `1.0.0`  
-First version code: `1`
+Current version name: `1.0.1`  
+Current version code: `2`
 
 Every later upload must use a higher version code.
 
