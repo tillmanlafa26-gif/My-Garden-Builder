@@ -7,6 +7,10 @@ import {
     authHeaders
 } from "../lib/apiAuth";
 
+import {
+    apiUrl
+} from "../lib/apiUrl";
+
 
 function unique(
     values
@@ -508,7 +512,7 @@ async function postAssistantRequest(
     try {
         const response =
             await fetch(
-                "/api/garden-assistant",
+                apiUrl("/api/garden-assistant"),
                 {
                     method:
                         "POST",

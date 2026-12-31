@@ -16,10 +16,10 @@ function Terms() {
                     />
                 </span>
 
-                <h1>Terms & Garden Disclaimer</h1>
+                <h1>Terms of Use</h1>
 
                 <p>
-                    Practical limits for planning, building, and growing with My Garden Builder.
+                    Rules for accounts, community posts, and garden planning with My Garden Builder.
                 </p>
             </header>
 
@@ -59,9 +59,29 @@ function Terms() {
             </section>
 
             <section className="legal-card">
-                <h2>Community</h2>
+                <h2>Community rules</h2>
                 <p>
-                    Posts you share on the feed are visible to other signed-in adults. Your private garden plan, plants, tasks, journal, and garden-space photos are not posted unless you choose to share a photo in a post. Be kind, and do not post someone else's private information. You can report a post, comment, or member, and you can block a member. A report is saved for the project owner to review.
+                    Posts you share on the feed are visible to other signed-in adults. Your private garden plan, plants, tasks, journal, and garden-space photos are not posted unless you choose to share a photo in a post.
+                </p>
+                <p>
+                    Do not post illegal content, sexual content, hate, harassment, threats, spam, scams, or someone else's private information. Do not impersonate another person. Garden photos should be yours to share.
+                </p>
+                <p>
+                    You can report a post, comment, photo, or member, and you can block a member. Reports are saved for the publisher to review. Content that breaks these rules may be removed, and accounts may be suspended.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Agreement</h2>
+                <p>
+                    Creating an account requires agreeing to these Terms and the Privacy Policy. If the rules change, signed-in members may be asked to agree again before using community features.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Account deletion</h2>
+                <p>
+                    You may delete your account at any time from Settings or from the account deletion page. Deletion removes the account and the data stored with it.
                 </p>
             </section>
 
@@ -78,6 +98,13 @@ function Terms() {
                     className="legal-link-button"
                 >
                     Read Privacy
+                </Link>
+
+                <Link
+                    to="/account/delete"
+                    className="legal-link-button"
+                >
+                    Delete account
                 </Link>
 
                 <Link

@@ -15,6 +15,61 @@ async function callOwnerAction(name, args) {
     return data;
 }
 
+function ContentReview({ report, onChanged }) {
+    const [busy, setBusy] = useState(false);
+
+    async function removeReported() {
+        setBusy(true);
+        try {
+            await callOwnerAction("owner_remove_reported_content", {
+                p_report_id: report.record_id
+            });
+            onChanged("The reported post or comment was removed.");
+        } catch (error) {
+            onChanged(error.message || "Could not remove that content.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function markReviewed() {
+        setBusy(true);
+        try {
+            await callOwnerAction("owner_resolve_content_report", {
+                p_report_id: report.record_id,
+                p_resolution: "Reviewed; no removal needed"
+            });
+            onChanged("The report was marked reviewed.");
+        } catch (error) {
+            onChanged(error.message || "Could not update that report.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    if (report.target_type === "profile") {
+        return (
+            <div className="owner-moderation-actions">
+                <button type="button" disabled={busy} onClick={markReviewed}>
+                    Mark reviewed
+                </button>
+                <small>To suspend a member, disable the account in the Supabase Auth dashboard.</small>
+            </div>
+        );
+    }
+
+    return (
+        <div className="owner-moderation-actions">
+            <button type="button" disabled={busy} onClick={removeReported}>
+                Remove reported content
+            </button>
+            <button type="button" disabled={busy} onClick={markReviewed}>
+                Mark reviewed
+            </button>
+        </div>
+    );
+}
+
 function BannerReview({ report, onChanged }) {
     const [image, setImage] = useState("");
     const [busy, setBusy] = useState(false);
@@ -128,7 +183,14 @@ function ReportList() {
                 {row.context && <blockquote>{row.context}</blockquote>}
                 {row.target_type === "banner"
                     ? <BannerReview report={row} onChanged={reload} />
-                    : row.target_id && <small>Reported {row.target_type} ID: {row.target_id}</small>}
+                    : (
+                        <>
+                            {row.target_id && <small>Reported {row.target_type} ID: {row.target_id}</small>}
+                            {kind === "content" && (
+                                <ContentReview report={row} onChanged={reload} />
+                            )}
+                        </>
+                    )}
             </article>
         )}
         {(page > 0 || active?.rows?.length > PAGE_SIZE) &&

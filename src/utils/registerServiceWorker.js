@@ -1,7 +1,8 @@
 export function registerServiceWorker() {
     if (
         !import.meta.env.PROD ||
-        !("serviceWorker" in navigator)
+        !("serviceWorker" in navigator) ||
+        window.Capacitor?.isNativePlatform?.()
     ) {
         return;
     }

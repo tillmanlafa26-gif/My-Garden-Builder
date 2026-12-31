@@ -16,6 +16,7 @@ import {
     fetchFeedPage
 } from "../services/socialRepository";
 import { openCloudAccount } from "../utils/openCloudAccount";
+import { canUseNativePhotos, pickNativePhotoOrFallback } from "../native/nativePhotos";
 import "./feed.css";
 
 function samplePosts() {
@@ -347,9 +348,43 @@ function Feed({ cloudSync }) {
                             <input
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
+                                onClick={async (event) => {
+                                    if (!canUseNativePhotos()) {
+                                        return;
+                                    }
+
+                                    event.preventDefault();
+
+                                    try {
+                                        const file = await pickNativePhotoOrFallback("gallery");
+                                        if (file) {
+                                            choosePhoto(file);
+                                        }
+                                    } catch (photoError) {
+                                        setError(photoError.message || "Could not open the photo picker.");
+                                    }
+                                }}
                                 onChange={(event) => choosePhoto(event.target.files?.[0] || null)}
                             />
                         </label>
+                        {canUseNativePhotos() && (
+                            <button
+                                type="button"
+                                className="feed-secondary"
+                                onClick={async () => {
+                                    try {
+                                        const file = await pickNativePhotoOrFallback("camera");
+                                        if (file) {
+                                            choosePhoto(file);
+                                        }
+                                    } catch (photoError) {
+                                        setError(photoError.message || "Could not open the camera.");
+                                    }
+                                }}
+                            >
+                                Take photo
+                            </button>
+                        )}
                         <button type="submit" className="feed-primary" disabled={sharing}>
                             {sharing ? "Sharing..." : "Share"}
                         </button>

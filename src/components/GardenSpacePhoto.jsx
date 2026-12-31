@@ -13,6 +13,11 @@ import {
     analyzeGardenSpacePhoto
 } from "../utils/gardenVisionApi";
 
+import {
+    canUseNativePhotos,
+    pickNativePhotoOrFallback
+} from "../native/nativePhotos";
+
 
 import {
     boxToAreaPoints,
@@ -837,10 +842,21 @@ function GardenSpacePhoto({
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    cameraInputRef.current
-                                        ?.click()
-                                }
+                                onClick={async () => {
+                                    if (!canUseNativePhotos()) {
+                                        cameraInputRef.current?.click();
+                                        return;
+                                    }
+
+                                    try {
+                                        const file = await pickNativePhotoOrFallback("camera");
+                                        if (file) {
+                                            handlePhotoFile(file, "camera");
+                                        }
+                                    } catch (photoError) {
+                                        setMessage(photoError.message || "Could not open the camera.");
+                                    }
+                                }}
                             >
                                 <span>
                                     📸
@@ -862,10 +878,21 @@ function GardenSpacePhoto({
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    uploadInputRef.current
-                                        ?.click()
-                                }
+                                onClick={async () => {
+                                    if (!canUseNativePhotos()) {
+                                        uploadInputRef.current?.click();
+                                        return;
+                                    }
+
+                                    try {
+                                        const file = await pickNativePhotoOrFallback("gallery");
+                                        if (file) {
+                                            handlePhotoFile(file, "upload");
+                                        }
+                                    } catch (photoError) {
+                                        setMessage(photoError.message || "Could not open the photo picker.");
+                                    }
+                                }}
                             >
                                 <span>
                                     🖼️
@@ -1709,10 +1736,21 @@ function GardenSpacePhoto({
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        cameraInputRef.current
-                                            ?.click()
-                                    }
+                                    onClick={async () => {
+                                        if (!canUseNativePhotos()) {
+                                            cameraInputRef.current?.click();
+                                            return;
+                                        }
+
+                                        try {
+                                            const file = await pickNativePhotoOrFallback("camera");
+                                            if (file) {
+                                                handlePhotoFile(file, "camera");
+                                            }
+                                        } catch (photoError) {
+                                            setMessage(photoError.message || "Could not open the camera.");
+                                        }
+                                    }}
                                     disabled={
                                         processing ||
                                         analyzing
@@ -1724,10 +1762,21 @@ function GardenSpacePhoto({
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        uploadInputRef.current
-                                            ?.click()
-                                    }
+                                    onClick={async () => {
+                                        if (!canUseNativePhotos()) {
+                                            uploadInputRef.current?.click();
+                                            return;
+                                        }
+
+                                        try {
+                                            const file = await pickNativePhotoOrFallback("gallery");
+                                            if (file) {
+                                                handlePhotoFile(file, "upload");
+                                            }
+                                        } catch (photoError) {
+                                            setMessage(photoError.message || "Could not open the photo picker.");
+                                        }
+                                    }}
                                     disabled={
                                         processing ||
                                         analyzing

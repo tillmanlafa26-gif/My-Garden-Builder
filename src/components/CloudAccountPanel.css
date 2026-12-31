@@ -73,3 +73,9 @@ html.dark-mode .cloud-account-form input {
 }
 .cloud-account-session-choice p { margin: 0; }
 .cloud-account-session-choice a { display: inline-block; text-decoration: underline; padding-block: .25rem; }
+
+.cloud-account-terms {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}

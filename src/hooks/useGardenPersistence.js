@@ -840,6 +840,20 @@ export default function useGardenPersistence({
             []
         );
 
+    const reloadProfile =
+        useCallback(
+            async () => {
+                if (!userId) {
+                    return null;
+                }
+
+                const nextProfile = await getProfile();
+                setProfile(nextProfile);
+                return nextProfile;
+            },
+            [userId]
+        );
+
     const saveNow =
         useCallback(
             async () => {
@@ -1191,6 +1205,7 @@ export default function useGardenPersistence({
                 ? profile
                 : null,
         updateProfile,
+        reloadProfile,
         activeGardenId,
         syncStatus,
         syncMessage,

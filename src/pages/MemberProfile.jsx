@@ -23,6 +23,7 @@ import {
     uploadAvatar
 } from "../services/socialRepository";
 import { openCloudAccount } from "../utils/openCloudAccount";
+import { canUseNativePhotos, pickNativePhotoOrFallback } from "../native/nativePhotos";
 import "./feed.css";
 
 function initials(name) {
@@ -209,7 +210,7 @@ function MemberProfile({ cloudSync, profileId }) {
     }
 
     async function handleAvatar(event) {
-        const file = event.target.files?.[0];
+        const file = event instanceof Blob ? event : event?.target?.files?.[0];
 
         if (!file) {
             return;
@@ -329,6 +330,22 @@ function MemberProfile({ cloudSync, profileId }) {
                             <input
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
+                                onClick={async (event) => {
+                                    if (!canUseNativePhotos()) {
+                                        return;
+                                    }
+
+                                    event.preventDefault();
+
+                                    try {
+                                        const file = await pickNativePhotoOrFallback("gallery");
+                                        if (file) {
+                                            await handleAvatar(file);
+                                        }
+                                    } catch (photoError) {
+                                        setError(photoError.message || "Could not open the photo picker.");
+                                    }
+                                }}
                                 onChange={handleAvatar}
                             />
                         </label>

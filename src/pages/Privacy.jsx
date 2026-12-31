@@ -96,9 +96,30 @@ function Privacy() {
             </section>
 
             <section className="legal-card">
+                <h2>Camera, photos, and reminders</h2>
+                <p>
+                    The phone app can use the camera or photo library when you choose to take or attach a plant, garden, profile, or feed photo. Watering reminders are optional local notifications scheduled on the device. They are not advertising notifications.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Account deletion</h2>
+                <p>
+                    You can delete a signed-in account from Settings or from the account deletion page. Deletion removes the login and the garden, community, and photo data stored for that account. If you cannot sign in, use the deletion page instructions to request removal by email.
+                </p>
+            </section>
+
+            <section className="legal-card">
                 <h2>Your controls</h2>
                 <p>
-                    You can deny location access, use manual growing information, remain signed out and local-only, sign out of cloud sync, and reset the local app data from Settings.
+                    You can deny location access, use manual growing information, remain signed out and local-only, sign out of cloud sync, delete your account, and reset the local app data from Settings.
+                </p>
+            </section>
+
+            <section className="legal-card">
+                <h2>Contact</h2>
+                <p>
+                    Privacy questions and deletion requests can be sent to the support email listed on the store page and on the account deletion page.
                 </p>
             </section>
 
@@ -108,6 +129,13 @@ function Privacy() {
                     className="legal-link-button"
                 >
                     Read Terms
+                </Link>
+
+                <Link
+                    to="/account/delete"
+                    className="legal-link-button"
+                >
+                    Delete account
                 </Link>
 
                 <Link

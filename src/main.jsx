@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
+import { Capacitor } from "@capacitor/core";
 
 import App from "./App.jsx";
 import AccountRecovery from "./pages/AccountRecovery.jsx";
@@ -8,8 +8,11 @@ import { getResetCallback, isRecoveryPage, RESET_PATH } from "./services/account
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 import { WeatherProvider } from "./context/WeatherContext.jsx";
 import { registerServiceWorker } from "./utils/registerServiceWorker.js";
+import { startNativeShell } from "./native/nativeShell.js";
+import AppRouter from "./native/AppRouter.jsx";
 import "./index.css";
 import "./reference-theme.css";
+import "./native/native.css";
 
 const entryUrl = new URL(window.location.href);
 const recoveryEntry = isRecoveryPage(entryUrl.pathname);
@@ -27,14 +30,15 @@ createRoot(document.getElementById("root")).render(
                 <AccountRecovery callback={resetCallback}
                     emailHelp={entryUrl.searchParams.get("help") === "email"} />
             ) : (
-                <BrowserRouter>
+                <AppRouter>
                     <WeatherProvider>
                         <App />
                     </WeatherProvider>
-                </BrowserRouter>
+                </AppRouter>
             )}
         </AppErrorBoundary>
     </StrictMode>
 );
 
-if (!recoveryEntry) registerServiceWorker();
+if (!recoveryEntry && !Capacitor.isNativePlatform()) registerServiceWorker();
+if (Capacitor.isNativePlatform()) startNativeShell();
