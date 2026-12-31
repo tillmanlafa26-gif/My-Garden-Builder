@@ -41,7 +41,10 @@ jobs:
           java-version: 21
 
       - name: Install Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          # Google no longer serves the legacy "tools" package that setup-android v3 requested by default.
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: Install packages
         run: npm ci
@@ -76,7 +79,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --no-daemon
+        run: chmod +x ./gradlew && ./gradlew bundleRelease --no-daemon
 
       - name: Upload the bundle
         uses: actions/upload-artifact@v4
