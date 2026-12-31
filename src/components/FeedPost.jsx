@@ -43,6 +43,8 @@ function FeedPost({
     const [commentsOpen, setCommentsOpen] = useState(false);
     const [comments, setComments] = useState(post.previewComments || []);
     const [commentText, setCommentText] = useState("");
+    const [commentReportId, setCommentReportId] = useState("");
+    const [commentReportText, setCommentReportText] = useState("");
     const [reportOpen, setReportOpen] = useState(false);
     const [reportText, setReportText] = useState("");
     const [message, setMessage] = useState("");
@@ -317,6 +319,54 @@ function FeedPost({
                                     >
                                         Delete comment
                                     </button>
+                                )}
+                                {!canDelete && !preview && (
+                                    <button
+                                        type="button"
+                                        className="feed-quiet"
+                                        onClick={() => {
+                                            setCommentReportId(comment.id);
+                                            setCommentReportText("");
+                                        }}
+                                    >
+                                        Report comment
+                                    </button>
+                                )}
+                                {commentReportId === comment.id && (
+                                    <form
+                                        className="feed-report"
+                                        onSubmit={async (event) => {
+                                            event.preventDefault();
+                                            setBusy(true);
+                                            setMessage("");
+                                            try {
+                                                await reportContent({
+                                                    commentId: comment.id,
+                                                    reason: commentReportText
+                                                });
+                                                setCommentReportId("");
+                                                setCommentReportText("");
+                                                setMessage("Comment report sent. Thank you.");
+                                            } catch (error) {
+                                                setMessage(error.message);
+                                            } finally {
+                                                setBusy(false);
+                                            }
+                                        }}
+                                    >
+                                        <label>
+                                            Why are you reporting this comment?
+                                            <textarea
+                                                value={commentReportText}
+                                                onChange={(event) => setCommentReportText(event.target.value)}
+                                                maxLength={280}
+                                                required
+                                            />
+                                        </label>
+                                        <button type="submit" className="feed-secondary" disabled={busy}>
+                                            Send report
+                                        </button>
+                                    </form>
                                 )}
                             </div>
                         );

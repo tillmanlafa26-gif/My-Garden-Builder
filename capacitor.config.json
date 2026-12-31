@@ -1,0 +1,19 @@
+{
+  "appId": "com.natetillman.mygardenbuilder",
+  "appName": "My Garden Builder",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#3f704d",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#3f704d"
+    }
+  }
+}

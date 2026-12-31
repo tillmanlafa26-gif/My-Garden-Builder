@@ -109,12 +109,18 @@ export async function signUpWithEmail({
     email,
     password,
     displayName,
-    dateOfBirth
+    dateOfBirth,
+    termsAccepted = false,
+    termsVersion = null
 }) {
     const ageError = validateAdultDateOfBirth(dateOfBirth);
 
     if (ageError) {
         throw new Error(ageError);
+    }
+
+    if (!termsAccepted) {
+        throw new Error("Agree to the Terms of Use and Privacy Policy to create an account.");
     }
 
     const supabase = getSupabase();
@@ -125,7 +131,9 @@ export async function signUpWithEmail({
         options: {
             data: {
                 display_name: displayName?.trim() || null,
-                date_of_birth: dateOfBirth
+                date_of_birth: dateOfBirth,
+                terms_accepted: true,
+                terms_version: termsVersion
             }
         }
     });
@@ -165,23 +173,36 @@ export async function signOut() {
 }
 
 const PROFILE_COLUMNS =
+    "id, display_name, avatar_path, bio, hardiness_zone, date_of_birth, terms_accepted_at, terms_version, updated_at";
+
+const PROFILE_COLUMNS_LEGACY =
     "id, display_name, avatar_path, bio, hardiness_zone, date_of_birth, updated_at";
 
 export async function getProfile() {
     const supabase = getSupabase();
     const user = await requireUser();
 
-    const { data, error } = await supabase
+    const current = await supabase
         .from("profiles")
         .select(PROFILE_COLUMNS)
         .eq("id", user.id)
         .maybeSingle();
 
-    if (error) {
-        throw error;
+    if (!current.error) {
+        return current.data;
     }
 
-    return data;
+    const legacy = await supabase
+        .from("profiles")
+        .select(PROFILE_COLUMNS_LEGACY)
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (legacy.error) {
+        throw legacy.error;
+    }
+
+    return legacy.data;
 }
 
 export async function getDisplayNameChangeStatus() {

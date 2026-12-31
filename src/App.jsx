@@ -63,6 +63,13 @@ const Terms = lazy(
         )
 );
 
+const AccountDelete = lazy(
+    () =>
+        import(
+            "./pages/AccountDelete"
+        )
+);
+
 const Feed = lazy(
     () =>
         import(
@@ -82,6 +89,8 @@ import AppMenu from "./components/AppMenu";
 import AppSettings from "./components/AppSettings";
 import AppFooter from "./components/AppFooter";
 import NetworkStatusBanner from "./components/NetworkStatusBanner";
+import OfflineScreen from "./components/OfflineScreen";
+import TermsGate from "./components/TermsGate";
 import RouteFocusManager from "./components/RouteFocusManager";
 import GardenOnboarding from "./components/GardenOnboarding";
 import { GUEST_DRAFT_BACKUP_KEY } from "./utils/guestDraftBackup";
@@ -3761,6 +3770,13 @@ function App() {
 
             <NetworkStatusBanner />
 
+            <OfflineScreen />
+
+            <TermsGate
+                profile={cloudSync.profile}
+                onAccepted={() => cloudSync.reloadProfile?.()}
+            />
+
             <GardenOnboarding />
 
             <main
@@ -4034,6 +4050,15 @@ function App() {
                     }
                 />
 
+                <Route
+                    path="/account/delete"
+                    element={
+                        <AccountDelete
+                            cloudSync={cloudSync}
+                        />
+                    }
+                />
+
 
                 <Route
                     path="*"
@@ -4102,6 +4127,14 @@ function App() {
 
                 cloudSync={
                     cloudSync
+                }
+
+                gardenPlants={
+                    gardenPlants
+                }
+
+                wateringRecords={
+                    wateringRecords
                 }
             />
 

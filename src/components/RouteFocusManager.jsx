@@ -15,7 +15,8 @@ const pageTitles = {
     "/journal": "Garden Journal",
     "/privacy": "Privacy",
     "/terms": "Terms",
-    "/feed": "Garden Feed"
+    "/feed": "Garden Feed",
+    "/account/delete": "Delete account"
 };
 
 function RouteFocusManager() {

@@ -13,6 +13,7 @@ import {
 } from "../../shared/ageGate";
 
 import { getDisplayNameChangeStatus } from "../services/cloudGardenRepository";
+import { TERMS_VERSION } from "../data/storeContact";
 import Icon from "./Icon";
 import { RECOVERY_PATH } from "../services/accountRecovery.js";
 import { isPasswordResetEnabled, temporaryAccountSession } from "../lib/supabaseClient.js";
@@ -74,6 +75,13 @@ function CloudAccountPanel({
         setDateOfBirth
     ] = useState(
         ""
+    );
+
+    const [
+        agreedToTerms,
+        setAgreedToTerms
+    ] = useState(
+        false
     );
 
     const [
@@ -261,13 +269,23 @@ function CloudAccountPanel({
                     return;
                 }
 
+                if (!agreedToTerms) {
+                    setMessage(
+                        "Agree to the Terms of Use and Privacy Policy to create an account."
+                    );
+                    setBusy(false);
+                    return;
+                }
+
                 const result =
                     await cloudSync
                         .signUp({
                             displayName,
                             email,
                             password,
-                            dateOfBirth
+                            dateOfBirth,
+                            termsAccepted: true,
+                            termsVersion: TERMS_VERSION
                         });
 
                 setMessage(
@@ -756,6 +774,17 @@ function CloudAccountPanel({
                                         Sign Out
                                     </button>
                                 </div>
+
+                                <p>
+                                    <Link
+                                        to="/account/delete"
+                                        onClick={() => window.dispatchEvent(new CustomEvent("garden-close-settings"))}
+                                    >
+                                        Delete account
+                                    </Link>
+                                    <br />
+                                    <small>Permanently remove this account and its stored garden and community data.</small>
+                                </p>
                             </>
                         )
                         : (
@@ -867,6 +896,24 @@ function CloudAccountPanel({
                                             <small>
                                                 You must be 18 or older to create an account.
                                             </small>
+                                        </label>
+                                    )
+                                }
+
+                                {
+                                    mode === "signup" && (
+                                        <label className="cloud-account-terms">
+                                            <input
+                                                type="checkbox"
+                                                checked={agreedToTerms}
+                                                onChange={(event) => setAgreedToTerms(event.target.checked)}
+                                            />
+                                            <span>
+                                                I am 18 or older and agree to the{" "}
+                                                <Link to="/terms">Terms of Use</Link>
+                                                {" "}and{" "}
+                                                <Link to="/privacy">Privacy Policy</Link>.
+                                            </span>
                                         </label>
                                     )
                                 }

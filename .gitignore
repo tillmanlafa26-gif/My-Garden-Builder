@@ -27,3 +27,17 @@ dist-ssr
 .vercel
 supabase/.temp
 supabase/.branches
+
+# Native build outputs and signing material. Never commit a keystore.
+*.jks
+*.keystore
+keystore.properties
+android/.gradle
+android/app/build
+android/build
+android/local.properties
+android/captures
+ios/App/Pods
+ios/App/App/public
+ios/DerivedData
+.capacitor

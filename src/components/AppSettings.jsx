@@ -13,6 +13,9 @@ import Icon from "./Icon";
 import CloudAccountPanel
     from "./CloudAccountPanel";
 
+import WateringNotificationSettings
+    from "./WateringNotificationSettings";
+
 import {
     readText,
     writeText
@@ -37,7 +40,9 @@ function isIosDevice() {
 
 function AppSettings({
     onResetApp,
-    cloudSync
+    cloudSync,
+    gardenPlants = [],
+    wateringRecords = []
 }) {
     const navigate =
         useNavigate();
@@ -350,6 +355,11 @@ function AppSettings({
     function openTerms() {
         closeSettings();
         navigate("/terms");
+    }
+
+    function openAccountDelete() {
+        closeSettings();
+        navigate("/account/delete");
     }
 
     async function installApp() {
@@ -691,6 +701,33 @@ function AppSettings({
                             <button
                                 type="button"
                                 className="app-settings-action"
+                                onClick={openAccountDelete}
+                            >
+                                <span className="app-settings-action-icon">
+                                    <Icon
+                                        name="shield"
+                                        size={18}
+                                    />
+                                </span>
+
+                                <div>
+                                    <strong>Delete account</strong>
+                                    <small>
+                                        Permanently remove a signed-in account and its stored data.
+                                    </small>
+                                </div>
+
+                                <span className="app-settings-action-arrow">
+                                    <Icon
+                                        name="chevronRight"
+                                        size={16}
+                                    />
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className="app-settings-action"
                                 onClick={openTerms}
                             >
                                 <span className="app-settings-action-icon">
@@ -715,6 +752,11 @@ function AppSettings({
                                 </span>
                             </button>
                         </section>
+
+                        <WateringNotificationSettings
+                            gardenPlants={gardenPlants}
+                            wateringRecords={wateringRecords}
+                        />
 
                         <CloudAccountPanel cloudSync={cloudSync} />
 

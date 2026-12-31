@@ -13,6 +13,10 @@ import {
     authHeaders
 } from "../lib/apiAuth";
 
+import {
+    apiUrl
+} from "../lib/apiUrl";
+
 const PLANT_CACHE_MAX_AGE_MS =
     7 * 24 * 60 * 60 * 1000;
 
@@ -131,7 +135,7 @@ async function requestBackend(
     try {
         response =
             await fetch(
-                `/api/plants?${parameters.toString()}`,
+                apiUrl(`/api/plants?${parameters.toString()}`),
                 {
                     headers: await authHeaders({
                         Accept:

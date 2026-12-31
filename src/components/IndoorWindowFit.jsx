@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { emptyIndoorWindowFit, indoorLightChoices, indoorStarters, matchIndoorPlants, placeIndoorSpot } from "../utils/indoorWindowFit.js";
+import { canUseNativePhotos, pickNativePhotoOrFallback } from "../native/nativePhotos";
 import "./IndoorWindowFit.css";
 
 function PlacementFields({ value, update, windowInfo }) {
@@ -48,6 +49,15 @@ export default function IndoorWindowFit({ value, onChange, onAddPlant }) {
         setMoveId(null);
         setNotice("");
     }
+    async function pickNative(source) {
+        try {
+            const file = await pickNativePhotoOrFallback(source);
+            if (!file) return;
+            loadPhoto({ target: { files: [file], value: "" } });
+        } catch (error) {
+            setNotice(error.message || "Could not open the photo picker.");
+        }
+    }
     function clickPhoto(e) {
         const box = e.currentTarget.getBoundingClientRect();
         if (!box.width || !box.height) return;
@@ -79,8 +89,8 @@ export default function IndoorWindowFit({ value, onChange, onAddPlant }) {
         <div className="window-fit-actions">
             <input ref={inputRef} type="file" accept="image/*" hidden onChange={loadPhoto}/>
             <input ref={captureRef} type="file" accept="image/*" capture="environment" hidden onChange={loadPhoto}/>
-            <button type="button" onClick={() => inputRef.current?.click()}>{photo ? "Replace photo" : "Choose photo"}</button>
-            <button type="button" onClick={() => captureRef.current?.click()}>Take photo</button>
+            <button type="button" onClick={() => canUseNativePhotos() ? pickNative("gallery") : inputRef.current?.click()}>{photo ? "Replace photo" : "Choose photo"}</button>
+            <button type="button" onClick={() => canUseNativePhotos() ? pickNative("camera") : captureRef.current?.click()}>Take photo</button>
             {photo && <button type="button" onClick={() => {setPhoto(null); setMoveId(null); clearCoordinates(); if(inputRef.current) inputRef.current.value="";}}>Remove photo</button>}
             <button type="button" onClick={() => {
                 const id=globalThis.crypto.randomUUID(); patch({spots:[...spots,{id,label:""}]}); setSelected(id);

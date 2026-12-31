@@ -1,0 +1,51 @@
+html.native-app,
+html.native-app body {
+    min-height: 100dvh;
+}
+
+.terms-gate,
+.offline-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(21, 29, 21, 0.55);
+}
+
+.terms-gate-card,
+.offline-screen-card {
+    width: min(440px, 100%);
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 18px;
+    background: #fffef8;
+    color: #1d2a1d;
+}
+
+.terms-gate-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 600;
+}
+
+.cloud-account-terms {
+    display: flex !important;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 600;
+}
+
+.cloud-account-terms input {
+    width: auto;
+    margin-top: 3px;
+}
+
+html.dark-mode .terms-gate-card,
+html.dark-mode .offline-screen-card {
+    background: #1d271d;
+    color: #f4f7f2;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BANNER_POLICY, BANNER_REPORT_REASONS, MEMBER_SECTIONS, MEMBER_STARTERS, MEMBER_THEMES, MEMBER_VISUAL_FIELDS, memberBannerUrl, memberDesignClasses, normalizeMemberPage, readSpotifyLink, spotifyLink } from "../utils/memberPage";
 import { prepareMemberBanner, removeMemberBanner, reportMemberBanner, saveMemberPage, submitMemberBanner } from "../services/memberPageRepository";
 import MemberDesignCode from "./MemberDesignCode";
+import { canUseNativePhotos, pickNativePhotoOrFallback } from "../native/nativePhotos";
 import "./MemberPageDesign.css";
 
 const pickMap = options => Object.entries(options).map(([value,label]) => <option key={value} value={value}>{label}</option>);
@@ -127,7 +128,19 @@ function Editor({ page, posts, reload, openEditor }) {
             <p>{BANNER_POLICY}</p>
             <p>One image. Your banner goes live as soon as you publish it. Members can report it, and moderators can hide images that break the rules.</p>
             {page.status && page.status !== "none" && <p><strong>Banner status:</strong> {page.status === "hidden" ? "Hidden by a moderator" : page.status === "pending" ? "Not published" : "Published"}</p>}
-            <label>Choose a JPEG, PNG, or WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e => {
+            <label>Choose a JPEG, PNG, or WebP<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onClick={async (e) => {
+                if (!canUseNativePhotos()) return;
+                e.preventDefault();
+                try {
+                    const file = await pickNativePhotoOrFallback("gallery");
+                    if (!file) return;
+                    setPhoto("");
+                    setAcknowledged(false);
+                    void run(async () => {setPhoto(await prepareMemberBanner(file));},"Photo ready. Review the preview before submitting.");
+                } catch {
+                    // The file input remains available if the native picker fails.
+                }
+            }} onChange={e => {
                 const file = e.target.files?.[0];
                 e.target.value = "";
                 if (file) {

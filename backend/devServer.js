@@ -28,6 +28,10 @@ import {
     getBackendConfig
 } from "./config/env.js";
 
+import {
+    applyCors
+} from "./lib/cors.js";
+
 
 function loadLocalEnvironment() {
     const currentFile =
@@ -314,6 +318,20 @@ const server =
                     request.url,
                     `http://localhost:${port}`
                 );
+
+            applyCors(
+                request,
+                response
+            );
+
+            if (
+                request.method ===
+                "OPTIONS"
+            ) {
+                return response
+                    .status(204)
+                    .end();
+            }
 
             const handler =
                 routes.get(

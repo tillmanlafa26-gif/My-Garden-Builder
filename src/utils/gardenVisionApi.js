@@ -1,4 +1,5 @@
 import { authHeaders } from "../lib/apiAuth";
+import { apiUrl } from "../lib/apiUrl";
 
 function normalizeBox(box) {
     if (!box || typeof box !== "object") {
@@ -102,7 +103,7 @@ export async function analyzeGardenSpacePhoto({
 
     try {
         const response = await fetch(
-            "/api/garden-vision",
+            apiUrl("/api/garden-vision"),
             {
                 method: "POST",
                 headers: await authHeaders({

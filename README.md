@@ -70,6 +70,11 @@ Apply the files in `supabase/migrations/` in timestamp order:
 6. `20261201163000_age_gate_and_social.sql`
 7. `20261204170000_display_name_change_limit.sql`
 8. `20261204170100_private_garden_suggestions.sql`
+9. `20261219180000_member_page_customization.sql`
+10. `20261220144500_publish_member_banners_immediately.sql`
+11. `20261220155200_owner_moderation.sql`
+12. `20261220162400_member_page_design_codes.sql`
+13. `20261231190000_store_release_safety.sql`
 
 Preview, then apply:
 
@@ -78,7 +83,7 @@ npx supabase db push --dry-run
 npx supabase db push
 ```
 
-You can also open the Supabase **SQL Editor** and paste each file, oldest first. The last two migrations enforce the display-name limit and enable private suggestions. Apply them to staging and verify the account and feedback checks before release.
+You can also open the Supabase **SQL Editor** and paste each file, oldest first. Apply every file, including `20261231190000_store_release_safety.sql`, before a store release. That last file adds terms acceptance, in-app account deletion, and owner actions on reported posts.
 
 ### Auth settings
 
@@ -89,7 +94,7 @@ For an easier first test, you can turn **Confirm email** off. Sign-up then retur
 In **Authentication → URL configuration**, set:
 
 - Site URL: `http://localhost:5173` while you are testing locally
-- Redirect URLs: `http://localhost:5173` and your Vercel address, for example `https://your-app.vercel.app`
+- Redirect URLs: `http://localhost:5173`, your Vercel address, for example `https://your-app.vercel.app`, and the native app origins `https://localhost` and `capacitor://localhost`
 
 After you deploy, change the Site URL to the Vercel address.
 
@@ -196,7 +201,10 @@ npm run dev:api   API only
 npm run build     production build
 npm run lint      ESLint
 npm run preview   serve the production build
+npm run native:sync  build the website and copy it into the Android/iOS projects
 ```
+
+Store packaging notes are in [docs/STORE_RELEASE.md](docs/STORE_RELEASE.md).
 
 ## Review private suggestions
 
